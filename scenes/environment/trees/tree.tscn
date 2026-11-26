@@ -8,7 +8,7 @@ atlas = ExtResource("1_tree_texture")
 region = Rect2(0, 0, 16, 32)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_tree"]
-size = Vector2(12, 12)
+size = Vector2(12, 10)
 
 [node name="Tree" type="StaticBody2D" unique_id=1508824094]
 collision_mask = 0
@@ -18,5 +18,5 @@ script = ExtResource("2_tree_script")
 texture = SubResource("AtlasTexture_tree")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=484116069]
-position = Vector2(0, 2)
+position = Vector2(0, 12)
 shape = SubResource("RectangleShape2D_tree")

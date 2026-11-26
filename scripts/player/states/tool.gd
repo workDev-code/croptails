@@ -19,6 +19,13 @@ var locked_facing: PlayerConstants.Facing
 var locked_animation: StringName = &""
 var _has_lock: bool = false
 
+## Reach of a tool swing, measured from the player to the tree TRUNK.
+## 24 px ~= 1.5 tiles: close enough to read as "touching the tree".
+const TOOL_REACH: float = 24.0
+## Max lateral offset from the swing direction. A quarter tile keeps the swing
+## aimed in front of the player instead of sweeping a wide arc sideways.
+const TOOL_SIDE_TOLERANCE: float = 10.0
+
 
 func enter() -> void:
 	_has_lock = false
@@ -103,11 +110,13 @@ func _try_chop_tree(player: Player) -> void:
 		if tree == null or tree.is_queued_for_deletion():
 			continue
 
-		var offset: Vector2 = tree.global_position - player.global_position
+		# Measure to the trunk, not the sprite origin. The origin sits in the
+		# middle of the canopy 16 px above the ground, so distance from it would
+		# make a player standing at the trunk read as "beside the tree".
+		var offset: Vector2 = tree.get_trunk_position() - player.global_position
 		var forward_distance: float = offset.dot(facing_vector)
 		var side_distance: float = absf(offset.cross(facing_vector))
-		# Tree origin is its trunk/base; allow a short reach directly in front.
-		if forward_distance < 0.0 or forward_distance > 40.0 or side_distance > 14.0:
+		if forward_distance < 0.0 or forward_distance > TOOL_REACH or side_distance > TOOL_SIDE_TOLERANCE:
 			continue
 		if forward_distance < closest_distance:
 			closest_distance = forward_distance
