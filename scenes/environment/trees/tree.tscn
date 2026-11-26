@@ -1,11 +1,11 @@
 [gd_scene format=3 uid="uid://cs2a3hk7nu825"]
 
-[ext_resource type="Texture2D" uid="uid://58478yuu3i8e" path="res://assets/game/objects/basic_grass_biom_things_1.png" id="1_tree_texture"]
+[ext_resource type="Texture2D" uid="uid://c7ij3cd4cbxaq" path="res://assets/game/objects/basic_grass_biom_things.png" id="1_tree_texture"]
 [ext_resource type="Script" uid="uid://v1s5yyfg14hc" path="res://scripts/environment/trees/tree.gd" id="2_tree_script"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_tree"]
 atlas = ExtResource("1_tree_texture")
-region = Rect2(0, 0, 16, 16)
+region = Rect2(0, 0, 16, 32)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_tree"]
 size = Vector2(12, 12)
