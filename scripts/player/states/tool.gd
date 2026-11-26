@@ -109,6 +109,10 @@ func _try_chop_tree(player: Player) -> void:
 		var tree := node as BaseTree
 		if tree == null or tree.is_queued_for_deletion():
 			continue
+		# Stumps stay in the group so they can still block movement, but they
+		# are no longer a chopping target.
+		if tree.is_stump:
+			continue
 
 		# Measure to the trunk, not the sprite origin. The origin sits in the
 		# middle of the canopy 16 px above the ground, so distance from it would
