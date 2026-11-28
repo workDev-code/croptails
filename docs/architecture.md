@@ -73,6 +73,37 @@ off-by-16 px bugs (this cost a whole debugging session — see
 The stump sprite is 16x16 but its art bottom also sits at `y+13`, which is why
 it carries `offset = (0, 8)`.
 
+## Inventory
+
+`scripts/systems/inventory.gd` is a `RefCounted` id -> count store. It is a plain
+data structure with one signal, no scene and no autoload.
+
+```
+Inventory (RefCounted)
+├── _items: Dictionary[StringName, int]
+└── signal changed(id: StringName, total: int)
+```
+
+Rules that matter:
+
+- **Item identity is a `StringName`** (`&"wood"`, `&"carrot_seed"`). Content can
+  be added without a new enum, and a save file can store the ids verbatim.
+- **Owned by the Player, not an autoload.** An autoload survives `scene` changes
+  and would leak counts across test cases; every suite builds its own Inventory.
+- **`remove()` is all-or-nothing.** A request for more than is stored changes
+  nothing and returns `false`, so callers cannot half-spend a stack.
+- **Empty stacks are erased**, so `slot_count()` is the number of occupied slots
+  and never counts a zero.
+- **`changed` carries the new total**, and fires with `total == 0` when the last
+  item leaves a slot, so a HUD can bind to one signal instead of diffing.
+- **`add()` returns leftover** (always `0` today). There is no capacity limit yet;
+  the return value and `set_amount()` exist so a limit and save-loading can land
+  later without touching call sites.
+
+Deliberately absent: capacity, stack merging rules, item metadata (name, icon,
+category), and categories for "can this be placed". Those belong to the item
+database in the next step, and the inventory only stores ids and counts.
+
 ## Physics layers
 
 | Bit | Name | Used by |

@@ -26,9 +26,9 @@ and exits 0; the same holds on a copy with no `.godot/` cache.
 
 ---
 
-## Phase 1 — Crop loop `[ ]`  ← core of the game
+## Phase 1 — Crop loop `[~]`  ← core of the game
 
-- [ ] Minimal inventory: `Dictionary[item_id] -> count` with a `changed` signal
+- [x] Minimal inventory: `StringName -> count` map with a `changed` signal (`scripts/systems/inventory.gd`, 65 assertions)
 - [ ] Item database: id to name, icon, category
 - [ ] Crop data resource: growth stages and timing
 - [ ] `CropPlot`: state machine `EMPTY -> TILLED -> SEEDED -> GROWING -> READY`

@@ -48,8 +48,8 @@ errors.
 | `KNOWN FIXED` | A bug that has been fixed; promote the assertion to `check()` |
 | `SETUP ERROR` | The fixture could not be built (missing scene, hang) — fails the run |
 
-Current status: **68 passed, 0 failed, 1 known fail** (B1, see
-`docs/decisions.md`).
+Current status: **133 passed, 0 failed, 1 known fail** (B1, see
+`docs/decisions.md`). Suites: chopping, stump, world, inventory.
 
 ## Layout
 
@@ -58,7 +58,7 @@ assets/          art (mostly unused so far; see docs/architecture.md)
 docs/            architecture, decisions, roadmap
 resources/       SpriteFrames and other shared resources
 scenes/          components, environment, houses, player, test fixtures, world
-scripts/         GDScript, mirrored after scenes/
+scripts/         GDScript; scenes/ mirror, systems/ engine-agnostic data
 tests/           headless test suites and runner
 tilesets/        TileSet resources
 ```

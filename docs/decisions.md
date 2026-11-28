@@ -146,3 +146,38 @@ refuse to close — or eject the player — when they occupy the doorway.
 | Tree art is a bush, not a tree | No tree sprite exists in the packs | When art is available |
 | 32 of 41 asset files unused | They belong to planned systems (crops, animals) | As phases land |
 | Tools 2 (hoe) and 3 (watering can) animate with no effect | Blocked on the crop system | Phase 1 |
+
+---
+
+## D7. Inventory is a plain RefCounted, keyed by StringName
+
+**Status: done.** `scripts/systems/inventory.gd`, covered by `tests/test_inventory.gd`.
+
+**Decision.** Items are identified by `StringName` and stored in a
+`Dictionary[StringName, int]` inside a `RefCounted`, owned by whoever needs it.
+
+**Why not an autoload.** Autoload state outlives scene changes, so a count added
+in one test case would leak into the next and a passing suite would depend on run
+order. Phase 0's harness rule is that suites are order-independent; an autoload
+inventory would break that by construction. The Player will own the instance, and
+a test can build a fresh one in one line.
+
+**Why not an enum of item ids.** Every new crop would need a code change plus a
+recompile of anything that switches on the enum. Ids as `StringName` let content
+be data and still compare cheaply.
+
+**Why not an array of slot objects.** The crop loop needs counts, not grid
+positions. Slots, stacking rules and drag-and-drop are a UI concern; they can be
+derived from the map when the inventory screen exists.
+
+**What it deliberately does not do.** No capacity limit, so `add()` cannot fail
+and returns leftover `0`. No item metadata — names, icons and categories belong to
+the item database (step 1.2), keeping this class small enough to stay obviously
+correct. `set_amount()` exists only so a save file can be loaded without a burst
+of `changed` signals.
+
+**Verified by.** 65 assertions in `tests/test_inventory.gd`: accumulation, default
+amount, all-or-nothing removal, empty-stack cleanup, stack independence, rejected
+input (`0`, negative, empty id), signal payloads including the `0` on last-item
+removal, `set_amount`, `clear()` emitting once per dropped stack, and
+`to_dictionary()` returning a copy.
