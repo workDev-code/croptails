@@ -1,0 +1,30 @@
+[gd_scene format=3 uid="uid://c5ju7tgikutwh"]
+
+[ext_resource type="PackedScene" path="res://scenes/environment/island/island.tscn" id="1_island"]
+[ext_resource type="PackedScene" uid="uid://clo8x3sfatevm" path="res://scenes/player/player.tscn" id="2_player"]
+[ext_resource type="PackedScene" uid="uid://cs2a3hk7nu825" path="res://scenes/environment/trees/tree.tscn" id="3_tree"]
+
+[node name="Main" type="Node2D" unique_id=1274912060]
+
+[node name="Island" parent="." unique_id=1015470740 instance=ExtResource("1_island")]
+
+[node name="Player" parent="." unique_id=97941805 instance=ExtResource("2_player")]
+position = Vector2(257, 220)
+
+[node name="Camera2D" type="Camera2D" parent="Player" unique_id=59072700]
+zoom = Vector2(2, 2)
+limit_left = -10
+limit_top = -120
+limit_right = 680
+limit_bottom = 490
+position_smoothing_enabled = true
+position_smoothing_speed = 8.0
+
+[node name="Tree" parent="." unique_id=982037111 instance=ExtResource("3_tree")]
+position = Vector2(380, 202)
+
+[node name="Tree2" parent="." unique_id=1076275988 instance=ExtResource("3_tree")]
+position = Vector2(140, 202)
+
+[node name="Tree3" parent="." unique_id=1640337179 instance=ExtResource("3_tree")]
+position = Vector2(380, 254)

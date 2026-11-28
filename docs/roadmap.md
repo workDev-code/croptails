@@ -1,0 +1,93 @@
+# Roadmap
+
+Scope decisions: the game is a cosy farming game. Crops are the core pillar;
+animals are an expansion pillar and only chickens plus eggs are in scope for the
+MVP. There is no stamina, no action limit and no day/night cycle yet — those need
+player-experience data first.
+
+Status legend: `[x]` done, `[~]` in progress, `[ ]` not started, `[!]` blocked.
+
+---
+
+## Phase 0 — Trustworthy foundation `[x]`
+
+The goal is that verification stops depending on memory.
+
+- [x] Repair the broken commit message that had engine output pasted into it
+- [x] Commit the `project.godot` key ordering so `git status` stays clean
+- [x] Restore the lost test coverage in-repo with a runner
+- [x] Distinguish PASS / FAIL / KNOWN FAIL / SETUP ERROR and exit non-zero on failure
+- [x] Write README, architecture and decision docs
+- [x] Remove the dead sprite-frame generator script
+- [x] Merge to `main`
+
+**Acceptance:** `bash tests/run_all.sh` reports 68 passed, 0 failed, 1 known fail
+and exits 0; the same holds on a copy with no `.godot/` cache.
+
+---
+
+## Phase 1 — Crop loop `[ ]`  ← core of the game
+
+- [ ] Minimal inventory: `Dictionary[item_id] -> count` with a `changed` signal
+- [ ] Item database: id to name, icon, category
+- [ ] Crop data resource: growth stages and timing
+- [ ] `CropPlot`: state machine `EMPTY -> TILLED -> SEEDED -> GROWING -> READY`
+- [ ] Refactor `tool.gd` target lookup (duck-typed `get_target_position()` / `hit()`)
+- [ ] Tilling works: hoe changes soil tile
+- [ ] Planting: seed item places a crop on a tilled plot
+- [ ] Watering: accelerates growth
+- [ ] Harvest: ready crop returns an item and resets the plot
+
+Available art: `basic_plants.png` has six growth stages; `tilled_dirt_wide_v2.png`
+is already in the tileset with a Dirt terrain.
+
+**Acceptance:** till, plant, water, wait, harvest, and see the count change.
+
+---
+
+## Phase 2 — Game feel `[ ]`
+
+Phase 1 will work without this and will not be fun.
+
+- [ ] Shake the sprite on hit (tree and plot)
+- [ ] Dirt particles when tilling
+- [ ] HUD hotbar showing the selected tool
+- [ ] Interaction prompt when near a door
+- [ ] Basic audio: chop, till, water, harvest
+
+---
+
+## Phase 3 — World polish and open bugs `[ ]`
+
+- [ ] Fix B1: door must not close on the player, and must ignore input mid-animation
+- [ ] Add a physics layer to `game_tile_set.tres`, split `Solid` from `Water`
+- [ ] Furnish the house interior (`basic_furniture.png`)
+- [ ] More trees with natural placement
+- [ ] Fenced planting area (`fences.png`)
+
+---
+
+## Phase 4 — Animals `[ ]`
+
+- [ ] Chickens wander and lay eggs (`free_chicken_sprites.png`, `egg_and_nest.png`)
+- [ ] Chickens need a coop (`free_chicken_house.png`)
+- [ ] Collect eggs into the inventory (`egg_item.png`)
+- [ ] Cows produce milk (`free_cow_sprites.png`, `simple_milk_and_grass_item.png`)
+
+---
+
+## Phase 5 — Meta `[ ]`
+
+- [ ] Save/load to `user://save.json`
+- [ ] Title screen and pause menu
+- [ ] Export builds for Windows and Linux
+
+---
+
+## Deferred by decision
+
+| Feature | Why |
+| --- | --- |
+| Stamina / energy | Needs player-experience data first |
+| Day/night cycle | Same |
+| Shop and selling | Depends on inventory and crops landing first |
