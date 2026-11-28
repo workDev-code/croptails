@@ -61,7 +61,6 @@ scenes/          components, environment, houses, player, test fixtures, world
 scripts/         GDScript, mirrored after scenes/
 tests/           headless test suites and runner
 tilesets/        TileSet resources
-tools/           one-off editor scripts
 ```
 
 See `docs/architecture.md` for how the pieces fit together.
