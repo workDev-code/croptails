@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="ItemData" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scripts/systems/item_data.gd" id="1_item_data"]
+[ext_resource type="Texture2D" uid="uid://drqxi8l4mkeka" path="res://assets/game/objects/egg_item.png" id="2_atlas"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_egg"]
+atlas = ExtResource("2_atlas")
+region = Rect2(1, 1, 14, 14)
+
+[resource]
+script = ExtResource("1_item_data")
+id = &"egg"
+display_name = "Egg"
+icon = SubResource("AtlasTexture_egg")
+category = 4

@@ -29,7 +29,7 @@ and exits 0; the same holds on a copy with no `.godot/` cache.
 ## Phase 1 — Crop loop `[~]`  ← core of the game
 
 - [x] Minimal inventory: `StringName -> count` map with a `changed` signal (`scripts/systems/inventory.gd`, 65 assertions)
-- [ ] Item database: id to name, icon, category
+- [x] Item database: id to name, icon, category (`ItemData` + `.tres` catalog; 164 assertions)
 - [ ] Crop data resource: growth stages and timing
 - [ ] `CropPlot`: state machine `EMPTY -> TILLED -> SEEDED -> GROWING -> READY`
 - [ ] Refactor `tool.gd` target lookup (duck-typed `get_target_position()` / `hit()`)

@@ -104,6 +104,64 @@ Deliberately absent: capacity, stack merging rules, item metadata (name, icon,
 category), and categories for "can this be placed". Those belong to the item
 database in the next step, and the inventory only stores ids and counts.
 
+## Items
+
+Three small pieces, each with one job.
+
+```
+Inventory (RefCounted)     how many of each id the player has
+ItemDB    (RefCounted)     id -> ItemData, the lookup table
+ItemData  (Resource)       what one kind of item *is*
+ItemCatalog (Resource)     the explicit list of ItemData the build ships
+```
+
+```
+resources/items/
+├── item_catalog.tres      loads every item below
+├── wood.tres              one ItemData per file
+├── stone.tres
+└── ...
+```
+
+Rules that matter:
+
+- **The id is the only link between the three.** Inventory stores ids and counts;
+  ItemDB resolves an id to a definition. ItemDB never holds counts and Inventory
+  never holds names or icons.
+- **Icons are `AtlasTexture`s into a shared sheet.** The art packs are atlases, so
+  cutting every icon into its own PNG would duplicate the same pixels many times.
+  The region is measured from the actual pixels, and
+  `tests/test_item_catalog.gd` asserts each region lies inside its atlas —
+  an out-of-bounds region draws nothing and looks exactly like "forgot the icon".
+- **A missing icon is allowed and explicit.** `watering_can` has no art in any
+  shipped pack. Its record leaves `icon = null` and the integration test lists it
+  in `ICONS_PENDING`, so "still missing" is a checked fact. When art arrives, add
+  the region and remove the id from that list.
+- **ItemDB is not an autoload**, for the same reason Inventory is not: a registry
+  that outlives scene changes leaks between test cases.
+- **Duplicate ids are rejected, not overwritten.** Silently keeping the last
+  definition turns a copy-paste mistake in a `.tres` into "the icon is wrong",
+  which is far harder to find.
+- **Item Category is not `PlayerConstants.Tool`.** The player enum means "which
+  swing to animate"; the item category means "what kind of thing is this in a bag".
+  `PRODUCT` exists so a "things I grow" filter cannot accidentally match an egg.
+
+### Why `.tres` and not a dictionary
+
+Content lives in `Resource` files so an item can be added or retuned without
+touching code, and so a change shows up as a one-line diff instead of a rewritten
+array. The cost is that a hand-written `.tres` has two traps, both already handled:
+
+1. A typed `Array[ItemData]` written by hand serialises as
+   `Array[ExtResource("script")]`, which Godot rejects at load with "does not
+   inherit from GDScript" and silently produces an **empty** array. The catalog
+   therefore uses `Array[Resource]` and ItemDB validates the real type when
+   registering.
+2. A `class_name` only resolves after Godot writes
+   `.godot/global_script_class_cache.cfg`. Scripts that must run from a bare
+   `godot --script` invocation (the tests, ItemDB's own type) use `preload`
+   instead.
+
 ## Physics layers
 
 | Bit | Name | Used by |

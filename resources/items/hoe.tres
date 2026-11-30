@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="ItemData" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scripts/systems/item_data.gd" id="1_item_data"]
+[ext_resource type="Texture2D" uid="uid://b7mlfrx7npca8" path="res://assets/game/characters/tools.png" id="2_atlas"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_hoe"]
+atlas = ExtResource("2_atlas")
+region = Rect2(84, 2, 7, 10)
+
+[resource]
+script = ExtResource("1_item_data")
+id = &"hoe"
+display_name = "Hoe"
+icon = SubResource("AtlasTexture_hoe")
+category = 1

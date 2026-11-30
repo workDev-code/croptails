@@ -181,3 +181,53 @@ amount, all-or-nothing removal, empty-stack cleanup, stack independence, rejecte
 input (`0`, negative, empty id), signal payloads including the `0` on last-item
 removal, `set_amount`, `clear()` emitting once per dropped stack, and
 `to_dictionary()` returning a copy.
+
+---
+
+## D8. Item metadata is a Resource, resolved by a lookup table
+
+**Status: done.** `scripts/systems/item_data.gd`, `item_db.gd`, `item_catalog.gd`,
+`resources/items/*.tres`; covered by `tests/test_item_db.gd` and
+`tests/test_item_catalog.gd`.
+
+**Decision.** `Inventory` keeps counts. A separate `ItemDB` maps id -> `ItemData`
+(`Resource`), and each item is one `.tres` file listed by an `ItemCatalog`.
+
+**Why a second structure instead of putting name/icon on the inventory entry.**
+Inventory answers "how many"; the database answers "what is this". Pushing names
+and icons into the count map would make every save file carry duplicate metadata
+and force a change to proven, committed code whenever an item is retuned.
+`Inventory` was left untouched on purpose.
+
+**Why `AtlasTexture` instead of `icon` + `icon_region`.** Godot's `AtlasTexture`
+*is* a `Texture2D`, so the HUD takes one texture and knows nothing about regions.
+Keeping a parallel `icon_region` on `ItemData` would make every display site repeat
+the same crop logic.
+
+**Why the catalog is an explicit list, not a directory scan.** The set of items a
+build ships with should be reviewable and stable. A scan would pick up stray
+`.tres` files and depend on file-system order.
+
+**Rejected: propagating `class_name` types across scripts.** `ItemDB` declares
+`Dictionary[StringName, ItemDataScript]` using `preload` rather than `ItemData`. A
+`class_name` reference fails to parse when the class cache has not been built yet,
+which is exactly the state of a fresh clone before `--import`. The tests and
+`ItemDB` must run from `godot --script`, so `preload` is the only safe form.
+Verified by deleting `.godot/` and rerunning.
+
+**Rejected: a typed `Array[ItemData]` in the catalog `.tres`.** Godot serialises a
+hand-written typed array of a script class as `Array[ExtResource("script")]`, which
+it rejects with "Attempted to assign an object into a TypedArray, that does not
+inherit from GDScript" and then silently leaves the array empty. The catalog uses
+`Array[Resource]`; ItemDB checks the concrete type on registration.
+
+**Known content gap.** No watering can sprite exists in any pack on disk
+(`characters/tools.png` is 6 tools x 6 colour variants: axe, mallet, pickaxe,
+shovel, hoe, scythe). `watering_can.tres` therefore ships with `icon = null` and
+is listed in the integration test's `ICONS_PENDING`. Filling it with a wrong
+region would have been worse: the first attempt silently duplicated the wood icon.
+
+**Verified by.** 52 unit assertions in `test_item_db.gd` (validation, duplicate
+rejection, wrong-type rejection, copy-on-read, catalog loading) and 112 integration
+assertions in `test_item_catalog.gd` (catalog parses, nine ids register, every
+icon region is non-empty and inside its atlas, files on disk match the catalog).
