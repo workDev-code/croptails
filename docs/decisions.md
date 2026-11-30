@@ -221,13 +221,21 @@ it rejects with "Attempted to assign an object into a TypedArray, that does not
 inherit from GDScript" and then silently leaves the array empty. The catalog uses
 `Array[Resource]`; ItemDB checks the concrete type on registration.
 
-**Known content gap.** No watering can sprite exists in any pack on disk
-(`characters/tools.png` is 6 tools x 6 colour variants: axe, mallet, pickaxe,
-shovel, hoe, scythe). `watering_can.tres` therefore ships with `icon = null` and
-is listed in the integration test's `ICONS_PENDING`. Filling it with a wrong
-region would have been worse: the first attempt silently duplicated the wood icon.
+**Known content gaps: two items have no art.** `characters/tools.png` is 6 tools
+x 6 colour variants (axe, mallet, pickaxe, shovel, hoe, scythe) - there is no
+watering can. `basic_tools_and_meterials.png` is logs, planks and bundles - there
+is no rock. `watering_can.tres` and `stone.tres` therefore ship with `icon = null`
+and are listed in the integration test's `ICONS_PENDING`.
+
+Both decisions came from a render check, not from reading coordinates: the first
+pass pointed `watering_can` and `stone` at cells that were really the wood log, so
+the HUD showed three identical logs. A wrong icon is worse than a missing one - it
+looks like a bug in the UI rather than a known gap - so the record stays valid,
+the icon stays null, and the test asserts that it is still null. When art arrives,
+set the region and remove the id from `ICONS_PENDING`.
 
 **Verified by.** 52 unit assertions in `test_item_db.gd` (validation, duplicate
-rejection, wrong-type rejection, copy-on-read, catalog loading) and 112 integration
+rejection, wrong-type rejection, copy-on-read, catalog loading) and 108 integration
 assertions in `test_item_catalog.gd` (catalog parses, nine ids register, every
-icon region is non-empty and inside its atlas, files on disk match the catalog).
+present icon region is non-empty and inside its atlas, absent icons are exactly the
+two documented ones, files on disk match the catalog).

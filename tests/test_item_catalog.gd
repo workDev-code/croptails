@@ -25,7 +25,7 @@ const EXPECTED_IDS := [
 ## the UI draws a placeholder; this list makes "still missing" a checked fact
 ## instead of an unnoticed omission. Deleting one of these icons is a test
 ## failure on purpose - when the art arrives, add it and drop the id here.
-const ICONS_PENDING := [&"watering_can"]
+const ICONS_PENDING := [&"stone", &"watering_can"]
 
 var _db
 

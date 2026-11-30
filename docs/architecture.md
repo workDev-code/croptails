@@ -133,10 +133,10 @@ Rules that matter:
   The region is measured from the actual pixels, and
   `tests/test_item_catalog.gd` asserts each region lies inside its atlas —
   an out-of-bounds region draws nothing and looks exactly like "forgot the icon".
-- **A missing icon is allowed and explicit.** `watering_can` has no art in any
-  shipped pack. Its record leaves `icon = null` and the integration test lists it
-  in `ICONS_PENDING`, so "still missing" is a checked fact. When art arrives, add
-  the region and remove the id from that list.
+- **A missing icon is allowed and explicit.** `watering_can` and `stone` have no
+  art in any shipped pack. Their records leave `icon = null` and the integration
+  test lists them in `ICONS_PENDING`, so "still missing" is a checked fact. When
+  art arrives, add the region and remove the id from that list.
 - **ItemDB is not an autoload**, for the same reason Inventory is not: a registry
   that outlives scene changes leaks between test cases.
 - **Duplicate ids are rejected, not overwritten.** Silently keeping the last

@@ -48,7 +48,7 @@ errors.
 | `KNOWN FIXED` | A bug that has been fixed; promote the assertion to `check()` |
 | `SETUP ERROR` | The fixture could not be built (missing scene, hang) — fails the run |
 
-Current status: **297 passed, 0 failed, 1 known fail** (B1, see
+Current status: **293 passed, 0 failed, 1 known fail** (B1, see
 `docs/decisions.md`). Suites: chopping, stump, world, inventory, item_db,
 item_catalog.
 
