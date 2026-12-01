@@ -26,9 +26,9 @@ Player
 ├── AnimatedSprite2D       SpriteFrames: idle/walk/chopping/tilling/watering x 4 directions
 ├── CollisionShape2D       CircleShape2D radius 4 at (0, 3)
 └── StateMachine           NodeStateMachine
-    ├── Idle               reads movement input, switches to Walk
-    ├── Walk               move_and_slide at 90 px/s, switches back to Idle
-    └── Tool               one swing: lock input, play animation, apply effect
+	├── Idle               reads movement input, switches to Walk
+	├── Walk               move_and_slide at 90 px/s, switches back to Idle
+	└── Tool               one swing: lock input, play animation, apply effect
 ```
 
 ### State machine rules

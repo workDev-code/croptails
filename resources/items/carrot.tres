@@ -1,10 +1,8 @@
-[gd_resource type="Resource" script_class="ItemData" load_steps=4 format=3]
+[gd_resource type="Resource" script_class="ItemData" format=3 uid="uid://c6d3t4momwrjs"]
 
-[ext_resource type="Script" path="res://scripts/systems/item_data.gd" id="1_item_data"]
-[ext_resource type="Texture2D" uid="uid://dyt0teb6xlch6" path="res://assets/game/objects/basic_plants.png" id="2_atlas"]
+[ext_resource type="Script" uid="uid://jxwq21qvrh4b" path="res://scripts/systems/item_data.gd" id="1_item_data"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_carrot"]
-atlas = ExtResource("2_atlas")
 region = Rect2(49, 1, 15, 14)
 
 [resource]
