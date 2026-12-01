@@ -25,7 +25,13 @@ const EXPECTED_IDS := [
 ## the UI draws a placeholder; this list makes "still missing" a checked fact
 ## instead of an unnoticed omission. Deleting one of these icons is a test
 ## failure on purpose - when the art arrives, add it and drop the id here.
-const ICONS_PENDING := [&"stone", &"watering_can"]
+const ICONS_PENDING := []
+
+## Item records are not all in one folder: crop seeds and produce live next to
+## their CropData under resources/crops/<crop_id>/, everything else stays in
+## resources/items/. The scan below has to walk both or a renamed file looks
+## "dropped from the catalog".
+const CROP_DIR := "res://resources/crops"
 
 var _db
 
@@ -111,18 +117,28 @@ func _icons_usable() -> void:
 func _files_match_catalog() -> void:
 	# Catches the other half of a rename: the .tres exists but was dropped from the
 	# catalog, so the item silently stops being grantable.
+	var on_disk: Array[StringName] = []
+
 	var dir := DirAccess.open(ITEM_DIR)
 	check("item directory opens", dir != null, true)
-	if dir == null:
-		return
+	if dir != null:
+		for file_name in dir.get_files():
+			if not file_name.ends_with(".tres"):
+				continue
+			if file_name == "item_catalog.tres":
+				continue
+			on_disk.append(StringName(file_name.get_basename()))
 
-	var on_disk: Array[StringName] = []
-	for file_name in dir.get_files():
-		if not file_name.ends_with(".tres"):
-			continue
-		if file_name == "item_catalog.tres":
-			continue
-		on_disk.append(StringName(file_name.get_basename()))
+	var crop_root := DirAccess.open(CROP_DIR)
+	check("crop directory opens", crop_root != null, true)
+	if crop_root != null:
+		for crop_name in crop_root.get_directories():
+			var crop_dir := DirAccess.open("%s/%s" % [CROP_DIR, crop_name])
+			if crop_dir == null:
+				continue
+			for file_name in crop_dir.get_files():
+				if file_name.ends_with(".tres"):
+					on_disk.append(StringName(file_name.get_basename()))
 
 	check("item file count matches expected", on_disk.size(), EXPECTED_IDS.size())
 	for id in on_disk:

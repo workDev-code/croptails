@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="CropData" format=3 uid="uid://bm1kp5454m7l2"]
+
+[ext_resource type="Script" path="res://scripts/systems/crop_data.gd" id="1_crop_data"]
+[ext_resource type="Texture2D" path="res://assets/game/crops/crops.png" id="2_atlas"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_stage_1"]
+atlas = ExtResource("2_atlas")
+region = Rect2(16, 0, 16, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_stage_2"]
+atlas = ExtResource("2_atlas")
+region = Rect2(32, 0, 16, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_stage_3"]
+atlas = ExtResource("2_atlas")
+region = Rect2(48, 0, 16, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_stage_4"]
+atlas = ExtResource("2_atlas")
+region = Rect2(64, 0, 16, 16)
+
+[resource]
+script = ExtResource("1_crop_data")
+id = &"wheat"
+display_name = "Wheat"
+seed_id = &"wheat_seed"
+harvest_id = &"wheat"
+stages = Array[Resource]([SubResource("AtlasTexture_stage_1"), SubResource("AtlasTexture_stage_2"), SubResource("AtlasTexture_stage_3"), SubResource("AtlasTexture_stage_4")])
+stage_seconds = Array[float]([12.0, 18.0, 26.0])
+yield_amount = 3
