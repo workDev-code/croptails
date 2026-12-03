@@ -1,8 +1,8 @@
-[gd_resource type="Resource" script_class="CropCatalog" load_steps=4 format=3]
+[gd_resource type="Resource" script_class="CropCatalog" format=3 uid="uid://cd3lgadxshlmj"]
 
-[ext_resource type="Script" path="res://scripts/systems/crop_catalog.gd" id="1_crop_catalog"]
-[ext_resource type="Resource" path="res://resources/crops/wheat/wheat.tres" id="2_wheat"]
-[ext_resource type="Resource" path="res://resources/crops/eggplant/eggplant.tres" id="3_eggplant"]
+[ext_resource type="Script" uid="uid://qnf5l5f3xb6r" path="res://scripts/systems/crop_catalog.gd" id="1_crop_catalog"]
+[ext_resource type="Resource" uid="uid://bm1kp5454m7l2" path="res://resources/crops/wheat/wheat.tres" id="2_wheat"]
+[ext_resource type="Resource" uid="uid://ny7bjd4lpd0y" path="res://resources/crops/eggplant/eggplant.tres" id="3_eggplant"]
 
 [resource]
 script = ExtResource("1_crop_catalog")

@@ -246,6 +246,61 @@ stages of one crop sit on the same sheet row. Checking the path and the region
 size alone would pass for an in-bounds region that happens to be empty, or for a
 correctly sized region on the wrong crop's row.
 
+## Crop growth
+
+Two pieces, split so the rules can be tested without a scene or a clock:
+
+```
+CropInstance (RefCounted)       one plant: stage, elapsed, water budget
+CropGrowthSystem (RefCounted)   the clock: many plants, pause, time scale, offline
+```
+
+`CropData` still describes *what a crop looks like and costs*; these two only
+decide *how far along it is*. Neither touches Inventory, the player or the scene
+tree.
+
+### Time model
+
+- `CropInstance.advance(seconds)` takes **real** seconds and converts them to
+  crop-time using `growth_speed()` (1.0 dry, 2.0 watered).
+- `CropGrowthSystem.tick(real_delta)` multiplies by `time_scale` first, so the
+  debug "make it fast" knob scales crop-time, not wall time.
+- Overshoot across a stage boundary is **carried into the next stage**, which is
+  what makes `advance(56)` and 560 × `advance(0.1)` produce the same result.
+  `tests/test_crop_growth.gd` asserts that equivalence.
+- `remaining_seconds()` replays the same rules in advance, so the number on
+  screen equals the seconds actually waited. Asserted at several prefixes,
+  watered and dry.
+
+### Water
+
+Prototype values live on `CropInstance`: `WATER_SPEED_MULTIPLIER = 2.0`,
+`WATER_DURATION_SECONDS = 20.0`. Watering refreshes a crop-time budget rather
+than stacking, so repeated clicks cannot buy unbounded speed, and the budget
+burns at the same rate as growth — at a 20x debug multiplier it also lasts 20x
+fewer real seconds.
+
+### Offline
+
+`simulate_offline(real_seconds)` clamps to `MAX_OFFLINE_SECONDS = 8h` and reports
+`requested`, `applied`, and whether the cap bit, so a wrong system clock cannot
+mature the whole farm at once. It is a policy, not save/load: no persistence
+exists yet and the app does not yet capture a timestamp on exit.
+
+### Growth test room
+
+`scenes/test/test_scene_crop_growth.tscn` renders one card per planted crop with
+sprite, stage, progress bar, speed, water status and remaining time, plus plant /
+water / harvest / pause / time-scale / offline controls generated from `CropDB`.
+
+Two implementation details the scene test pins down:
+
+- `_process` advances growth **and** refreshes the two text lines in place. The
+  cards are only rebuilt when the *set* of crops changes; rebuilding on every
+  stage change freed nodes a click handler or a test was still holding.
+- `auto_tick` lets a test own the clock (`room.auto_tick = false`), so assertions
+  are deterministic instead of racing the frame timer.
+
 ## Crop test room
 
 `scenes/test/test_scene_crop.tscn` (+ `scripts/debug/crop_test_room.gd`) is a

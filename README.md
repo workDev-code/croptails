@@ -33,6 +33,21 @@ It is also `@tool`, so the layout is visible by opening the scene in the editor
 without pressing Play. Anything marked `NOT PLANTABLE` is data that exists but
 has no sprites yet; no shipped crop is in that state today.
 
+## Crop growth test room
+
+`scenes/test/test_scene_crop_growth.tscn` exercises `CropGrowthSystem`:
+planting, automatic growth, watering, pause, a debug time multiplier and
+simulated offline catch-up. Every control is generated from `CropDB`, so no
+crop is hardcoded.
+
+```bash
+godot --path . scenes/test/test_scene_crop_growth.tscn
+```
+
+Harvest only reports a yield — Inventory is not touched, and there is no
+CropPlot, save/load or farming tool integration yet. Timings are prototype
+values, not final balance.
+
 ## Controls
 
 | Key | Action |

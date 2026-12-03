@@ -32,6 +32,8 @@ and exits 0; the same holds on a copy with no `.godot/` cache.
 - [x] Item database: id to name, icon, category (`ItemData` + `.tres` catalog; 160 assertions)
 - [x] Crop data resource: growth stages and timing (`CropData` + `CropDB`; `is_valid()` vs `is_plantable()`; 41 + 126 assertions)
 - [x] Standalone crop test room: `scenes/test/test_scene_crop.tscn` (visual data browser; 120 assertions)
+- [x] Crop growth system: `CropInstance` + `CropGrowthSystem` (stages, water 2x/20s, pause, time scale, offline cap 8h; 116 + 74 assertions)
+- [x] Growth test room: `scenes/test/test_scene_crop_growth.tscn`
 - [ ] `CropPlot`: state machine `EMPTY -> TILLED -> SEEDED -> GROWING -> READY`
 - [ ] Refactor `tool.gd` target lookup (duck-typed `get_target_position()` / `hit()`)
 - [ ] Tilling works: hoe changes soil tile
