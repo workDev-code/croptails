@@ -30,7 +30,8 @@ and exits 0; the same holds on a copy with no `.godot/` cache.
 
 - [x] Minimal inventory: `StringName -> count` map with a `changed` signal (`scripts/systems/inventory.gd`, 65 assertions)
 - [x] Item database: id to name, icon, category (`ItemData` + `.tres` catalog; 160 assertions)
-- [ ] Crop data resource: growth stages and timing
+- [x] Crop data resource: growth stages and timing (`CropData` + `CropDB`; `is_valid()` vs `is_plantable()`; 41 + 126 assertions)
+- [x] Standalone crop test room: `scenes/test/test_scene_crop.tscn` (visual data browser; 120 assertions)
 - [ ] `CropPlot`: state machine `EMPTY -> TILLED -> SEEDED -> GROWING -> READY`
 - [ ] Refactor `tool.gd` target lookup (duck-typed `get_target_position()` / `hit()`)
 - [ ] Tilling works: hoe changes soil tile
@@ -38,8 +39,11 @@ and exits 0; the same holds on a copy with no `.godot/` cache.
 - [ ] Watering: accelerates growth
 - [ ] Harvest: ready crop returns an item and resets the plot
 
-Available art: `basic_plants.png` has six growth stages; `tilled_dirt_wide_v2.png`
-is already in the tileset with a Dirt terrain.
+Available art: `assets/game/crops/crops.png` is a 6x2 grid of 16px cells, one
+crop per row (row 0 wheat, row 1 the purple root crop used for eggplant). Per
+row: seed bag, four growth stages, loose harvest. `carrot` is data-only until it
+has its own row, so it is valid but not plantable. `tilled_dirt_wide_v2.png` is
+already in the tileset with a Dirt terrain.
 
 **Acceptance:** till, plant, water, wait, harvest, and see the count change.
 

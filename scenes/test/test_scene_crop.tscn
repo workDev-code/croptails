@@ -1,0 +1,39 @@
+[gd_scene format=3 uid="uid://dv88g5iklov2y"]
+
+[ext_resource type="Script" uid="uid://y4dqdktvcoc2" path="res://scripts/debug/crop_test_room.gd" id="1_room"]
+
+[node name="TestSceneCrop" type="Control" unique_id=1080221081]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_room")
+
+[node name="Background" type="ColorRect" parent="." unique_id=403656125]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.07, 0.08, 0.1, 1)
+
+[node name="Scroll" type="ScrollContainer" parent="." unique_id=276556144]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 24.0
+offset_top = 20.0
+offset_right = -24.0
+offset_bottom = -20.0
+grow_horizontal = 2
+grow_vertical = 2
+horizontal_scroll_mode = 0
+
+[node name="Content" type="VBoxContainer" parent="Scroll" unique_id=635047016]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 16

@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://c6afr2w0p0sk2"
-path="res://.godot/imported/basic_plants_2.png-7a6a6cac315f162ce2d96dc94066ae9a.ctex"
+uid="uid://byv4hclbjpbnt"
+path="res://.godot/imported/crops.png-3ce7591f970c42d27a7e855a9a976251.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/game/objects/basic_plants_2.png"
-dest_files=["res://.godot/imported/basic_plants_2.png-7a6a6cac315f162ce2d96dc94066ae9a.ctex"]
+source_file="res://assets/game/crops/crops.png"
+dest_files=["res://.godot/imported/crops.png-3ce7591f970c42d27a7e855a9a976251.ctex"]
 
 [params]
 

@@ -120,6 +120,8 @@ resources/items/
 ├── item_catalog.tres      loads every item below
 ├── wood.tres              one ItemData per file
 ├── stone.tres
+├── carrot.tres            crop produce and seeds are ItemData too
+├── carrot_seed.tres
 └── ...
 ```
 
@@ -133,10 +135,11 @@ Rules that matter:
   The region is measured from the actual pixels, and
   `tests/test_item_catalog.gd` asserts each region lies inside its atlas —
   an out-of-bounds region draws nothing and looks exactly like "forgot the icon".
-- **A missing icon is allowed and explicit.** `watering_can` and `stone` have no
-  art in any shipped pack. Their records leave `icon = null` and the integration
-  test lists them in `ICONS_PENDING`, so "still missing" is a checked fact. When
-  art arrives, add the region and remove the id from that list.
+- **A missing icon is allowed and explicit.** A record may leave `icon = null`;
+  the integration test then expects that id in its `ICONS_PENDING` list, so
+  "still missing" is a checked fact instead of an unnoticed omission. Every
+  shipped item currently has art and the list is empty. When art arrives, add
+  the region and remove the id from the list.
 - **ItemDB is not an autoload**, for the same reason Inventory is not: a registry
   that outlives scene changes leaks between test cases.
 - **Duplicate ids are rejected, not overwritten.** Silently keeping the last
@@ -161,6 +164,120 @@ array. The cost is that a hand-written `.tres` has two traps, both already handl
    `.godot/global_script_class_cache.cfg`. Scripts that must run from a bare
    `godot --script` invocation (the tests, ItemDB's own type) use `preload`
    instead.
+
+## Crops
+
+Crops are content: adding one is a folder and a catalog entry, no code change.
+
+```
+resources/crops/
+├── crop_catalog.tres          loads every crop below
+├── wheat/wheat.tres           one folder per crop, one CropData per folder
+├── eggplant/eggplant.tres
+└── carrot/carrot.tres
+
+scripts/systems/
+├── crop_data.gd               CropData (Resource)  - what one crop *is*
+├── crop_catalog.gd            CropCatalog (Resource)
+└── crop_db.gd                 CropDB (RefCounted)  - id -> CropData
+```
+
+**The convention: one crop = one folder = one CropData**, file named after the
+folder, and nothing else in `resources/crops/` but `crop_catalog.tres`.
+`tests/test_crop_catalog.gd` enforces all three. A `git`-invisible empty folder
+is also a failure, because the roster would shrink silently on a fresh clone.
+
+`CropData` and `ItemData` are *different types in different folders*: a crop
+describes growth, an item describes a bag slot. `resources/crops/` therefore
+never holds an `ItemData`, and the seeds and produce that a crop links to live
+in `resources/items/` like every other item.
+
+### `is_valid()` vs `is_plantable()`
+
+Two questions, deliberately not the same answer:
+
+| | means | art-pending crop |
+| --- | --- | --- |
+| `is_valid()` | the record is coherent: ids filled in, timings match sprites, yield >= 1 | **true** |
+| `is_plantable()` | `is_valid()` **and** every stage has a sprite | **false** |
+
+`carrot` is the shipped example: real seed/harvest items and a yield, but no
+growth art yet. It registers, shows up in a roster, and no plot can start on it.
+Folding these into one predicate would either hide the record or crash a plot.
+
+`stages = []` is the shape of that state, and it is only allowed when
+`stage_seconds` is also empty - timings without sprites would grow something
+invisible. The validation checks the empty case *before* doing the
+`stages.size() - 1` arithmetic so it never underflows.
+
+### Two validation layers
+
+`CropData` must not import `ItemDB`, so link checking is a separate method:
+
+- `get_validation_error()` — the record on its own. No file or registry needed.
+- `get_link_error(item_db)` — `seed_id` resolves to a `SEED` item and
+  `harvest_id` to a `CROP` item. Takes the DB as an argument; the parameter is
+  untyped so any ItemDB-shaped object works and the two registries stay
+  decoupled.
+
+`CropDB.register_crop(crop, item_db = null)` runs the second layer when a
+database is passed, which is how the shipped catalog is loaded at boot.
+
+### Data types
+
+- `stages: Array[Texture2D]` — the elements really are textures, and Godot
+  serialises a native-class typed array to `Array[Texture2D]([...])` cleanly.
+- `crops: Array[Resource]` in `CropCatalog` — a typed `Array[SomeScriptClass]`
+  hand-written into a `.tres` depends on the class cache; `CropDB` re-checks the
+  element type and reports the real reason instead of yielding an empty array.
+
+### Sprite sheet
+
+`assets/game/crops/crops.png` is one 16x16 sprite per cell, **one crop per row**:
+six cells per row = seed-bag icon, four growth stages, loose-harvest icon. Only
+the middle four cells are stages; columns 0 and 5 are icons used by the matching
+`ItemData` records.
+
+Tests rasterise each stage through Godot (`Texture2D.get_image()`) and assert it
+draws visible pixels, that no two stages of a crop are identical, and that all
+stages of one crop sit on the same sheet row. Checking the path and the region
+size alone would pass for an in-bounds region that happens to be empty, or for a
+correctly sized region on the wrong crop's row.
+
+## Crop test room
+
+`scenes/test/test_scene_crop.tscn` (+ `scripts/debug/crop_test_room.gd`) is a
+standalone visual browser for the crop data layer, built because a data model
+that has only ever been asserted on is not the same as one that has been *seen*.
+
+- Loads `CropCatalog` and `CropDB` itself; never the main world scene.
+- Builds the whole room from data, so adding a crop to the catalog makes it
+  appear without editing the scene. The scene file holds only the background,
+  the scroll container and an empty `Content` VBox.
+- Shows, per crop: every stage sprite at 4x nearest-neighbour, the seed and
+  harvest icons from `ItemData`, id/timings/yield, and the validation verdict.
+- `carrot` renders as `NOT PLANTABLE` with an explanation instead of an empty
+  row - the visual counterpart of `is_plantable()` being false.
+- No planting, watering, growth, harvest or inventory. It is a viewer.
+
+`tests/test_crop_room.gd` is the machine half. It instantiates the real scene
+and asserts the screen matches the catalogs: every crop card drawn, every stage
+`TextureRect` pointing at the data's own `Texture2D` and rasterising visible
+pixels, icons matching `ItemData.icon`, and the layout fitting the 640x360
+viewport.
+
+The layout assertions exist because two real defects were invisible to a
+texture-only test:
+
+1. One long unwrapped `Label` sets the VBox's minimum width, so the whole room
+   grows past 640px and the right-hand column is clipped with no scrollbar.
+2. A wrapped `Label` inside an `HBoxContainer` has minimum width 0, gets
+   squeezed to ~1px and wraps one character per line, making a single card
+   ~800px tall.
+
+Hence `_label()` (no wrapping, safe in a row) and `_wrapped_label()` (wrapping,
+only for a full row of a VBox) are separate helpers rather than one function
+that "just works" everywhere.
 
 ## Physics layers
 

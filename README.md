@@ -17,6 +17,22 @@ godot --path . --editor            # open in the editor
 The main scene is `scenes/world/main.tscn`: the island, the player at their
 spawn point, a camera following the player at 2x zoom, and three trees.
 
+## Crop test room
+
+`scenes/test/test_scene_crop.tscn` is a standalone browser for the crop data
+layer. It loads `CropCatalog` and `CropDB` itself and draws every growth stage,
+the seed and harvest icons, and each crop's id, timings and yield. It runs
+without the main scene and contains no planting, watering, growth or harvest
+logic.
+
+```bash
+godot --path . scenes/test/test_scene_crop.tscn   # run it
+```
+
+It is also `@tool`, so the layout is visible by opening the scene in the editor
+without pressing Play. Anything marked `NOT PLANTABLE` is data that exists but
+has no sprites yet - today that is `carrot`.
+
 ## Controls
 
 | Key | Action |

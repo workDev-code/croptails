@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="CropCatalog" load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scripts/systems/crop_catalog.gd" id="1_crop_catalog"]
+[ext_resource type="Resource" path="res://resources/crops/wheat/wheat.tres" id="2_wheat"]
+[ext_resource type="Resource" path="res://resources/crops/eggplant/eggplant.tres" id="3_eggplant"]
+[ext_resource type="Resource" path="res://resources/crops/carrot/carrot.tres" id="4_carrot"]
+
+[resource]
+script = ExtResource("1_crop_catalog")
+crops = Array[Resource]([ExtResource("2_wheat"), ExtResource("3_eggplant"), ExtResource("4_carrot")])

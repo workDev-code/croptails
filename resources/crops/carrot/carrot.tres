@@ -1,15 +1,11 @@
-[gd_resource type="Resource" script_class="ItemData" format=3 uid="uid://c6d3t4momwrjs"]
+[gd_resource type="Resource" script_class="CropData" format=3 uid="uid://c6d3t4momwrjs"]
 
-[ext_resource type="Script" uid="uid://jxwq21qvrh4b" path="res://scripts/systems/item_data.gd" id="1_item_data"]
-[ext_resource type="Texture2D" uid="uid://dyt0teb6xlch6" path="res://assets/game/objects/basic_plants.png" id="2_atlas"]
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_carrot"]
-atlas = ExtResource("2_atlas")
-region = Rect2(82, 17, 12, 13)
+[ext_resource type="Script" path="res://scripts/systems/crop_data.gd" id="1_crop_data"]
 
 [resource]
-script = ExtResource("1_item_data")
+script = ExtResource("1_crop_data")
 id = &"carrot"
 display_name = "Carrot"
-icon = SubResource("AtlasTexture_carrot")
-category = 3
+seed_id = &"carrot_seed"
+harvest_id = &"carrot"
+yield_amount = 2

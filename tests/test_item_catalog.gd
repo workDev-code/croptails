@@ -19,6 +19,8 @@ const EXPECTED_IDS := [
 	&"wood", &"stone", &"fiber",
 	&"axe", &"hoe", &"watering_can",
 	&"carrot_seed", &"carrot", &"egg",
+	&"wheat_seed", &"wheat",
+	&"eggplant_seed", &"eggplant",
 ]
 
 ## Ids whose art does not exist in any shipped pack. The record is still valid and
@@ -27,12 +29,8 @@ const EXPECTED_IDS := [
 ## failure on purpose - when the art arrives, add it and drop the id here.
 const ICONS_PENDING := []
 
-## Item records are not all in one folder: crop seeds and produce live next to
-## their CropData under resources/crops/<crop_id>/, everything else stays in
-## resources/items/. The scan below has to walk both or a renamed file looks
-## "dropped from the catalog".
-const CROP_DIR := "res://resources/crops"
-
+## Every ItemData lives in resources/items/. CropData under resources/crops/ is a
+## different type and is covered by tests/test_crop_catalog.gd instead.
 var _db
 
 
@@ -65,11 +63,11 @@ func _catalog_loads() -> void:
 		return
 
 	check("catalog is an ItemCatalog", catalog.has_method("get_entries"), true)
-	check("catalog lists nine items", catalog.get_entries().size(), 9)
+	check("catalog lists thirteen items", catalog.get_entries().size(), 13)
 
 	var added: int = _db.load_catalog(catalog)
-	check("all nine registered", added, 9)
-	check("no registration warning", _db.size(), 9)
+	check("all thirteen registered", added, 13)
+	check("no registration warning", _db.size(), 13)
 
 
 func _expected_ids() -> void:
@@ -128,17 +126,6 @@ func _files_match_catalog() -> void:
 			if file_name == "item_catalog.tres":
 				continue
 			on_disk.append(StringName(file_name.get_basename()))
-
-	var crop_root := DirAccess.open(CROP_DIR)
-	check("crop directory opens", crop_root != null, true)
-	if crop_root != null:
-		for crop_name in crop_root.get_directories():
-			var crop_dir := DirAccess.open("%s/%s" % [CROP_DIR, crop_name])
-			if crop_dir == null:
-				continue
-			for file_name in crop_dir.get_files():
-				if file_name.ends_with(".tres"):
-					on_disk.append(StringName(file_name.get_basename()))
 
 	check("item file count matches expected", on_disk.size(), EXPECTED_IDS.size())
 	for id in on_disk:
