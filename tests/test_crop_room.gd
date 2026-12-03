@@ -14,7 +14,7 @@ const ROOM_SCENE := "res://scenes/test/test_scene_crop.tscn"
 const ItemDBScript := preload("res://scripts/systems/item_db.gd")
 const CropDBScript := preload("res://scripts/systems/crop_db.gd")
 
-const EXPECTED_CROPS := [&"carrot", &"eggplant", &"wheat"]
+const EXPECTED_CROPS := [&"eggplant", &"wheat"]
 
 var _room: Control
 
@@ -26,7 +26,6 @@ func run_suite() -> void:
 	await _case("renders exactly the catalog roster", _roster)
 	await _case("every stage has a TextureRect with real pixels", _stage_rects)
 	await _case("seed and harvest icons are drawn", _item_icons)
-	await _case("carrot is shown as not plantable", _carrot_state)
 	await _case("rebuild does not duplicate nodes", _rebuild_idempotent)
 	await _case("no runtime warnings during build", _clean_build)
 	await _case("layout fits the game's 640x360 viewport", _layout_fits)
@@ -67,7 +66,7 @@ func _roster() -> void:
 	var items = ItemDBScript.new()
 	items.load_default_catalog()
 	crops.load_default_catalog(items)
-	check("catalog has three crops", crops.size(), 3)
+	check("catalog has two crops", crops.size(), 2)
 
 	var drawn: Array = _room.get_rendered_crop_ids()
 	check("room drew every catalog crop", drawn.size(), crops.size())
@@ -139,31 +138,6 @@ func _item_icons() -> void:
 				check("icon matches ItemData: %s" % item_id, rect.texture, item.icon)
 
 
-func _carrot_state() -> void:
-	_room = await spawn_scene(ROOM_SCENE)
-	if _room == null:
-		return
-
-	check("carrot card drawn", _find_generated("card_carrot") != null, true)
-	check("carrot drew no stage nodes", _find_generated("stage_carrot_0") == null, true)
-
-	var carrots := _collect_labels()
-	var mentions_pending := false
-	for text in carrots:
-		if text.contains("NOT PLANTABLE"):
-			mentions_pending = true
-	check("card says it is not plantable", mentions_pending, true)
-
-	# The data agrees with what the screen claims.
-	var crops = CropDBScript.new()
-	var items = ItemDBScript.new()
-	items.load_default_catalog()
-	crops.load_default_catalog(items)
-	var carrot = crops.get_crop_data(&"carrot")
-	check("data: carrot valid", carrot.is_valid(), true)
-	check("data: carrot not plantable", carrot.is_plantable(), false)
-
-
 func _rebuild_idempotent() -> void:
 	_room = await spawn_scene(ROOM_SCENE)
 	if _room == null:
@@ -188,7 +162,7 @@ func _clean_build() -> void:
 	var summary := _collect_labels()
 	var found := false
 	for text in summary:
-		if text.contains("crops registered: 3"):
+		if text.contains("crops registered: 2"):
 			found = true
 	check("room reported the loaded crop count", found, true)
 

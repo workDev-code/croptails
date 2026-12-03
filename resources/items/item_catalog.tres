@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="ItemCatalog" load_steps=14 format=3]
+[gd_resource type="Resource" script_class="ItemCatalog" load_steps=12 format=3]
 
 [ext_resource type="Script" path="res://scripts/systems/item_catalog.gd" id="1_catalog"]
 [ext_resource type="Resource" path="res://resources/items/wood.tres" id="2_wood"]
@@ -7,14 +7,12 @@
 [ext_resource type="Resource" path="res://resources/items/axe.tres" id="5_axe"]
 [ext_resource type="Resource" path="res://resources/items/hoe.tres" id="6_hoe"]
 [ext_resource type="Resource" path="res://resources/items/watering_can.tres" id="7_watering_can"]
-[ext_resource type="Resource" path="res://resources/items/carrot_seed.tres" id="8_carrot_seed"]
-[ext_resource type="Resource" path="res://resources/items/carrot.tres" id="9_carrot"]
-[ext_resource type="Resource" path="res://resources/items/egg.tres" id="10_egg"]
-[ext_resource type="Resource" path="res://resources/items/wheat_seed.tres" id="11_wheat_seed"]
-[ext_resource type="Resource" path="res://resources/items/wheat.tres" id="12_wheat"]
-[ext_resource type="Resource" path="res://resources/items/eggplant_seed.tres" id="13_eggplant_seed"]
-[ext_resource type="Resource" path="res://resources/items/eggplant.tres" id="14_eggplant"]
+[ext_resource type="Resource" path="res://resources/items/egg.tres" id="8_egg"]
+[ext_resource type="Resource" path="res://resources/items/wheat_seed.tres" id="9_wheat_seed"]
+[ext_resource type="Resource" path="res://resources/items/wheat.tres" id="10_wheat"]
+[ext_resource type="Resource" path="res://resources/items/eggplant_seed.tres" id="11_eggplant_seed"]
+[ext_resource type="Resource" path="res://resources/items/eggplant.tres" id="12_eggplant"]
 
 [resource]
 script = ExtResource("1_catalog")
-items = Array[Resource]([ExtResource("2_wood"), ExtResource("3_stone"), ExtResource("4_fiber"), ExtResource("5_axe"), ExtResource("6_hoe"), ExtResource("7_watering_can"), ExtResource("8_carrot_seed"), ExtResource("9_carrot"), ExtResource("10_egg"), ExtResource("11_wheat_seed"), ExtResource("12_wheat"), ExtResource("13_eggplant_seed"), ExtResource("14_eggplant")])
+items = Array[Resource]([ExtResource("2_wood"), ExtResource("3_stone"), ExtResource("4_fiber"), ExtResource("5_axe"), ExtResource("6_hoe"), ExtResource("7_watering_can"), ExtResource("8_egg"), ExtResource("9_wheat_seed"), ExtResource("10_wheat"), ExtResource("11_eggplant_seed"), ExtResource("12_eggplant")])

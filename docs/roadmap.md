@@ -41,8 +41,9 @@ and exits 0; the same holds on a copy with no `.godot/` cache.
 
 Available art: `assets/game/crops/crops.png` is a 6x2 grid of 16px cells, one
 crop per row (row 0 wheat, row 1 the purple root crop used for eggplant). Per
-row: seed bag, four growth stages, loose harvest. `carrot` is data-only until it
-has its own row, so it is valid but not plantable. `tilled_dirt_wide_v2.png` is
+row: seed bag, four growth stages, loose harvest. Both shipped crops (wheat,
+eggplant) use one row each, and those are the only crops in the catalog.
+`tilled_dirt_wide_v2.png` is
 already in the tileset with a Dirt terrain.
 
 **Acceptance:** till, plant, water, wait, harvest, and see the count change.

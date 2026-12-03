@@ -86,7 +86,7 @@ Inventory (RefCounted)
 
 Rules that matter:
 
-- **Item identity is a `StringName`** (`&"wood"`, `&"carrot_seed"`). Content can
+- **Item identity is a `StringName`** (`&"wood"`, `&"wheat_seed"`). Content can
   be added without a new enum, and a save file can store the ids verbatim.
 - **Owned by the Player, not an autoload.** An autoload survives `scene` changes
   and would leak counts across test cases; every suite builds its own Inventory.
@@ -120,8 +120,8 @@ resources/items/
 ├── item_catalog.tres      loads every item below
 ├── wood.tres              one ItemData per file
 ├── stone.tres
-├── carrot.tres            crop produce and seeds are ItemData too
-├── carrot_seed.tres
+├── wheat.tres             crop produce and seeds are ItemData too
+├── wheat_seed.tres
 └── ...
 ```
 
@@ -173,8 +173,7 @@ Crops are content: adding one is a folder and a catalog entry, no code change.
 resources/crops/
 ├── crop_catalog.tres          loads every crop below
 ├── wheat/wheat.tres           one folder per crop, one CropData per folder
-├── eggplant/eggplant.tres
-└── carrot/carrot.tres
+└── eggplant/eggplant.tres
 
 scripts/systems/
 ├── crop_data.gd               CropData (Resource)  - what one crop *is*
@@ -201,9 +200,12 @@ Two questions, deliberately not the same answer:
 | `is_valid()` | the record is coherent: ids filled in, timings match sprites, yield >= 1 | **true** |
 | `is_plantable()` | `is_valid()` **and** every stage has a sprite | **false** |
 
-`carrot` is the shipped example: real seed/harvest items and a yield, but no
-growth art yet. It registers, shows up in a roster, and no plot can start on it.
-Folding these into one predicate would either hide the record or crash a plot.
+Both questions are needed even though every shipped crop currently answers
+"yes" to both. The distinction exists so an art-pending crop can be registered
+- real seed/harvest items, real timings - while a plot still refuses to start on
+it. Folding them into one predicate would either hide such a record or crash a
+plot. `tests/test_crop_data.gd` pins the split with in-memory records, so the
+contract stays tested without shipping a placeholder crop.
 
 `stages = []` is the shape of that state, and it is only allowed when
 `stage_seconds` is also empty - timings without sprites would grow something
@@ -256,8 +258,9 @@ that has only ever been asserted on is not the same as one that has been *seen*.
   the scroll container and an empty `Content` VBox.
 - Shows, per crop: every stage sprite at 4x nearest-neighbour, the seed and
   harvest icons from `ItemData`, id/timings/yield, and the validation verdict.
-- `carrot` renders as `NOT PLANTABLE` with an explanation instead of an empty
-  row - the visual counterpart of `is_plantable()` being false.
+- A crop with no sprites renders as `NOT PLANTABLE` with an explanation instead
+  of an empty row - the visual counterpart of `is_plantable()` being false. No
+  shipped crop is in that state today.
 - No planting, watering, growth, harvest or inventory. It is a viewer.
 
 `tests/test_crop_room.gd` is the machine half. It instantiates the real scene

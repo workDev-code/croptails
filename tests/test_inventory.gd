@@ -13,8 +13,11 @@ extends "res://tests/lib/test_case.gd"
 const InventoryScript := preload("res://scripts/systems/inventory.gd")
 
 const WOOD := &"wood"
-const CARROT := &"carrot"
-const SEED := &"carrot_seed"
+## Arbitrary ids: Inventory stores StringName counts and never looks them up in
+## ItemDB, so keeping test ids unrelated to shipped content avoids implying a
+## dependency that does not exist.
+const APPLE := &"apple"
+const SEED := &"apple_seed"
 
 var _inv
 
@@ -66,8 +69,8 @@ func _add_accumulates() -> void:
 func _add_leftover() -> void:
 	# No capacity limit yet, so leftover must always be zero. The return value
 	# exists so a limit can be added without changing call sites.
-	check("leftover is zero", _inv.add(CARROT, 99), 0)
-	check("count matches request", _inv.count(CARROT), 99)
+	check("leftover is zero", _inv.add(APPLE, 99), 0)
+	check("count matches request", _inv.count(APPLE), 99)
 
 
 func _get_count_has() -> void:
@@ -102,16 +105,16 @@ func _remove_erases() -> void:
 
 func _independent_stacks() -> void:
 	_inv.add(WOOD, 3)
-	_inv.add(CARROT, 7)
+	_inv.add(APPLE, 7)
 	_inv.add(SEED, 1)
 	check("three slots", _inv.slot_count(), 3)
 	check("wood", _inv.count(WOOD), 3)
-	check("carrot", _inv.count(CARROT), 7)
+	check("apple", _inv.count(APPLE), 7)
 	check("seed", _inv.count(SEED), 1)
 
 	_inv.remove(WOOD, 3)
 	check("wood gone", _inv.count(WOOD), 0)
-	check("carrot untouched", _inv.count(CARROT), 7)
+	check("apple untouched", _inv.count(APPLE), 7)
 	check("seed untouched", _inv.count(SEED), 1)
 
 
@@ -122,8 +125,8 @@ func _invalid_input() -> void:
 
 	# A negative add must not create a stack. add() returns 0 in both the accepted
 	# and rejected case, so the observable proof is the slot count, not the value.
-	check("negative add reports no leftover", _inv.add(CARROT, -5), 0)
-	check("negative add stores nothing", _inv.count(CARROT), 0)
+	check("negative add reports no leftover", _inv.add(APPLE, -5), 0)
+	check("negative add stores nothing", _inv.count(APPLE), 0)
 	check("negative add allocates no slot", _inv.slot_count(), 1)
 
 	check_false("zero remove rejected", _inv.remove(WOOD, 0))
@@ -160,18 +163,18 @@ func _signal_behaviour() -> void:
 
 
 func _set_amount() -> void:
-	_inv.set_amount(CARROT, 12)
-	check("set creates stack", _inv.count(CARROT), 12)
-	_inv.set_amount(CARROT, 3)
-	check("set overwrites", _inv.count(CARROT), 3)
-	_inv.set_amount(CARROT, 0)
-	check("set to zero clears", _inv.count(CARROT), 0)
+	_inv.set_amount(APPLE, 12)
+	check("set creates stack", _inv.count(APPLE), 12)
+	_inv.set_amount(APPLE, 3)
+	check("set overwrites", _inv.count(APPLE), 3)
+	_inv.set_amount(APPLE, 0)
+	check("set to zero clears", _inv.count(APPLE), 0)
 	check("slot freed", _inv.slot_count(), 0)
 
 
 func _clear() -> void:
 	_inv.add(WOOD, 1)
-	_inv.add(CARROT, 2)
+	_inv.add(APPLE, 2)
 	check("two slots before clear", _inv.slot_count(), 2)
 
 	# The UI listens to `changed`, so clear() must report every stack it drops

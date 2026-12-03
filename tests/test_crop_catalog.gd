@@ -21,10 +21,13 @@ const ITEM_CATALOG_PATH := "res://resources/items/item_catalog.tres"
 const SHEET_PATH := "res://assets/game/crops/crops.png"
 
 ## Roster the rest of the game refers to.
-const EXPECTED_CROPS := [&"wheat", &"eggplant", &"carrot"]
+const EXPECTED_CROPS := [&"wheat", &"eggplant"]
 
 ## Crops whose sprites do not exist yet: valid data, but no plot may start.
-const CROPS_PENDING_ART := [&"carrot"]
+## Empty today - every catalog crop is playable. Kept as an explicit list so
+## adding an art-pending crop later is a one-line change with coverage, not a
+## silent gap between "valid" and "plantable".
+const CROPS_PENDING_ART := []
 
 var _crops
 var _items
@@ -61,15 +64,15 @@ func _catalogs_load() -> void:
 	var item_catalog: Resource = load(ITEM_CATALOG_PATH) if ResourceLoader.exists(ITEM_CATALOG_PATH) else null
 	check("item catalog is not null", item_catalog != null, true)
 	if item_catalog != null:
-		check("items registered", _items.load_catalog(item_catalog), 13)
+		check("items registered", _items.load_catalog(item_catalog), 11)
 
 	var crop_catalog: Resource = load(CROP_CATALOG_PATH) if ResourceLoader.exists(CROP_CATALOG_PATH) else null
 	check("crop catalog is not null", crop_catalog != null, true)
 	if crop_catalog == null:
 		return
-	check("catalog lists three crops", crop_catalog.get_entries().size(), 3)
+	check("catalog lists two crops", crop_catalog.get_entries().size(), 2)
 	# Registering WITH the item db is what proves the cross-registry links.
-	check("all three registered with links checked", _crops.load_catalog(crop_catalog, _items), 3)
+	check("both registered with links checked", _crops.load_catalog(crop_catalog, _items), 2)
 
 
 func _roster() -> void:

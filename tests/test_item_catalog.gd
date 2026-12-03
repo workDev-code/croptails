@@ -18,7 +18,7 @@ const ITEM_DIR := "res://resources/items"
 const EXPECTED_IDS := [
 	&"wood", &"stone", &"fiber",
 	&"axe", &"hoe", &"watering_can",
-	&"carrot_seed", &"carrot", &"egg",
+	&"egg",
 	&"wheat_seed", &"wheat",
 	&"eggplant_seed", &"eggplant",
 ]
@@ -63,11 +63,11 @@ func _catalog_loads() -> void:
 		return
 
 	check("catalog is an ItemCatalog", catalog.has_method("get_entries"), true)
-	check("catalog lists thirteen items", catalog.get_entries().size(), 13)
+	check("catalog lists eleven items", catalog.get_entries().size(), 11)
 
 	var added: int = _db.load_catalog(catalog)
-	check("all thirteen registered", added, 13)
-	check("no registration warning", _db.size(), 13)
+	check("all eleven registered", added, 11)
+	check("no registration warning", _db.size(), 11)
 
 
 func _expected_ids() -> void:

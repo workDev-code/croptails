@@ -31,7 +31,7 @@ godot --path . scenes/test/test_scene_crop.tscn   # run it
 
 It is also `@tool`, so the layout is visible by opening the scene in the editor
 without pressing Play. Anything marked `NOT PLANTABLE` is data that exists but
-has no sprites yet - today that is `carrot`.
+has no sprites yet; no shipped crop is in that state today.
 
 ## Controls
 

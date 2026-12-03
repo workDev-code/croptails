@@ -107,10 +107,10 @@ func _id_and_name() -> void:
 func _empty_stages() -> void:
 	# The art-pending shape: no sprites, no timings, everything else filled in.
 	var crop: Resource = CropDataScript.new()
-	crop.id = &"carrot"
-	crop.display_name = "Carrot"
-	crop.seed_id = &"carrot_seed"
-	crop.harvest_id = &"carrot"
+	crop.id = &"artless_crop"
+	crop.display_name = "Artless Crop"
+	crop.seed_id = &"artless_crop_seed"
+	crop.harvest_id = &"artless_crop"
 	check("no stages is valid data", crop.is_valid(), true)
 	check("no stages has no art", crop.has_art(), false)
 	check("no stages is not plantable", crop.is_plantable(), false)
@@ -120,10 +120,10 @@ func _empty_stages() -> void:
 func _empty_stages_with_timings() -> void:
 	# Timings without sprites would grow an invisible plant, so that is invalid.
 	var crop: Resource = CropDataScript.new()
-	crop.id = &"carrot"
-	crop.display_name = "Carrot"
-	crop.seed_id = &"carrot_seed"
-	crop.harvest_id = &"carrot"
+	crop.id = &"artless_crop"
+	crop.display_name = "Artless Crop"
+	crop.seed_id = &"artless_crop_seed"
+	crop.harvest_id = &"artless_crop"
 	var secs: Array[float] = [5.0]
 	crop.stage_seconds = secs
 	check("timings without stages is invalid", crop.is_valid(), false)
