@@ -45,8 +45,30 @@ godot --path . scenes/test/test_scene_crop_growth.tscn
 ```
 
 Harvest only reports a yield — Inventory is not touched, and there is no
-CropPlot, save/load or farming tool integration yet. Timings are prototype
-values, not final balance.
+save/load or farming tool integration yet. Timings are prototype values, not
+final balance.
+
+## Crop gameplay test room
+
+`scenes/test/test_scene_crop_gameplay.tscn` is the first room where the real
+player walks a farm grid:
+
+```bash
+godot --path . scenes/test/test_scene_crop_gameplay.tscn
+```
+
+| Input | Action |
+| --- | --- |
+| `W` `A` `S` `D` | Walk (the shipped Player + StateMachine) |
+| `2` | Select hoe |
+| `Space` | Till the plot in front |
+| `E` | Sow the selected seed, or harvest when ripe |
+| `3` | Select watering can |
+| `Space` | Water the crop in front |
+
+The debug seed selector in the HUD picks between every plantable crop in
+`CropDB`; nothing is hardcoded to wheat or eggplant. Only the plot directly
+ahead of the player is targeted, and one `CropGrowthSystem` drives every plot.
 
 ## Controls
 

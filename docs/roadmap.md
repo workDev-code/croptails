@@ -34,11 +34,13 @@ and exits 0; the same holds on a copy with no `.godot/` cache.
 - [x] Standalone crop test room: `scenes/test/test_scene_crop.tscn` (visual data browser; 120 assertions)
 - [x] Crop growth system: `CropInstance` + `CropGrowthSystem` (stages, water 2x/20s, pause, time scale, offline cap 8h; 116 + 74 assertions)
 - [x] Growth test room: `scenes/test/test_scene_crop_growth.tscn`
-- [ ] `CropPlot`: state machine `EMPTY -> TILLED -> SEEDED -> GROWING -> READY`
+- [x] `CropPlot`: `EMPTY -> TILLED -> SEEDED -> READY` (soil state; growth stays in CropInstance)
+- [x] Gameplay test room with the shipped Player: hoe, sow, water, harvest (111 assertions)
+- [x] Terrain reuse: grass + dirt autotiles from `game_tile_set.tres`; farm owns the layers, plots only report state
 - [ ] Refactor `tool.gd` target lookup (duck-typed `get_target_position()` / `hit()`)
-- [ ] Tilling works: hoe changes soil tile
-- [ ] Planting: seed item places a crop on a tilled plot
-- [ ] Watering: accelerates growth
+- [x] Tilling works: hoe changes soil tile (test room only, via CropPlot)
+- [x] Planting: seed item places a crop on a tilled plot (test room; seed cost not charged)
+- [x] Watering: accelerates growth (test room; no water resource)
 - [ ] Harvest: ready crop returns an item and resets the plot
 
 Available art: `assets/game/crops/crops.png` is a 6x2 grid of 16px cells, one

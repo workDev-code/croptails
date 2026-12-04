@@ -1,0 +1,141 @@
+[gd_scene format=3 uid="uid://0spnq72vybyt"]
+
+[ext_resource type="PackedScene" uid="uid://clo8x3sfatevm" path="res://scenes/player/player.tscn" id="1_player"]
+[ext_resource type="Script" uid="uid://dvihbfqp8pwwv" path="res://scripts/debug/crop_gameplay_room.gd" id="2_room"]
+[ext_resource type="Script" uid="uid://cg41326245o63" path="res://scripts/objects/crop_plot.gd" id="4_plot"]
+[ext_resource type="Script" uid="uid://cv5ehumg0pqo1" path="res://scripts/components/interactable.gd" id="5_interactable"]
+
+[sub_resource type="RectangleShape2D" id="Shape_plot"]
+size = Vector2(16, 16)
+
+[sub_resource type="CircleShape2D" id="Shape_interactable"]
+radius = 12.0
+
+[node name="TestSceneCropGameplay" type="Node2D" unique_id=508835688]
+script = ExtResource("2_room")
+
+[node name="Farm" type="Node2D" parent="." unique_id=1249678876]
+
+[node name="Player" parent="Farm" unique_id=1268501185 instance=ExtResource("1_player")]
+position = Vector2(200, 120)
+
+[node name="Camera2D" type="Camera2D" parent="Farm/Player" unique_id=742114034]
+zoom = Vector2(3, 3)
+position_smoothing_enabled = true
+position_smoothing_speed = 8.0
+
+[node name="Plots" type="Node2D" parent="Farm" unique_id=1910211296]
+
+[node name="Plot0" type="Area2D" parent="Farm/Plots" unique_id=1092223826]
+position = Vector2(200, 136)
+script = ExtResource("4_plot")
+
+[node name="CropSprite" type="Sprite2D" parent="Farm/Plots/Plot0" unique_id=404257665]
+visible = false
+texture_filter = 1
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Farm/Plots/Plot0" unique_id=97379173]
+shape = SubResource("Shape_plot")
+
+[node name="InteractableComponent" type="Area2D" parent="Farm/Plots/Plot0" unique_id=1742653789]
+collision_layer = 4
+collision_mask = 2
+script = ExtResource("5_interactable")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Farm/Plots/Plot0/InteractableComponent" unique_id=1967027646]
+shape = SubResource("Shape_interactable")
+
+[node name="Plot1" type="Area2D" parent="Farm/Plots" unique_id=1320000801]
+position = Vector2(216, 136)
+script = ExtResource("4_plot")
+
+[node name="CropSprite" type="Sprite2D" parent="Farm/Plots/Plot1" unique_id=1390829254]
+visible = false
+texture_filter = 1
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Farm/Plots/Plot1" unique_id=630897602]
+shape = SubResource("Shape_plot")
+
+[node name="InteractableComponent" type="Area2D" parent="Farm/Plots/Plot1" unique_id=734454068]
+collision_layer = 4
+collision_mask = 2
+script = ExtResource("5_interactable")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Farm/Plots/Plot1/InteractableComponent" unique_id=1043866619]
+shape = SubResource("Shape_interactable")
+
+[node name="Plot2" type="Area2D" parent="Farm/Plots" unique_id=921577104]
+position = Vector2(232, 136)
+script = ExtResource("4_plot")
+
+[node name="CropSprite" type="Sprite2D" parent="Farm/Plots/Plot2" unique_id=1849311327]
+visible = false
+texture_filter = 1
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Farm/Plots/Plot2" unique_id=552272968]
+shape = SubResource("Shape_plot")
+
+[node name="InteractableComponent" type="Area2D" parent="Farm/Plots/Plot2" unique_id=98001055]
+collision_layer = 4
+collision_mask = 2
+script = ExtResource("5_interactable")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Farm/Plots/Plot2/InteractableComponent" unique_id=1009388783]
+shape = SubResource("Shape_interactable")
+
+[node name="Plot3" type="Area2D" parent="Farm/Plots" unique_id=849784317]
+position = Vector2(200, 152)
+script = ExtResource("4_plot")
+
+[node name="CropSprite" type="Sprite2D" parent="Farm/Plots/Plot3" unique_id=1588615862]
+visible = false
+texture_filter = 1
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Farm/Plots/Plot3" unique_id=1019025473]
+shape = SubResource("Shape_plot")
+
+[node name="InteractableComponent" type="Area2D" parent="Farm/Plots/Plot3" unique_id=1430378575]
+collision_layer = 4
+collision_mask = 2
+script = ExtResource("5_interactable")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Farm/Plots/Plot3/InteractableComponent" unique_id=131319050]
+shape = SubResource("Shape_interactable")
+
+[node name="Plot4" type="Area2D" parent="Farm/Plots" unique_id=1571504446]
+position = Vector2(216, 152)
+script = ExtResource("4_plot")
+
+[node name="CropSprite" type="Sprite2D" parent="Farm/Plots/Plot4" unique_id=472943575]
+visible = false
+texture_filter = 1
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Farm/Plots/Plot4" unique_id=1363760657]
+shape = SubResource("Shape_plot")
+
+[node name="InteractableComponent" type="Area2D" parent="Farm/Plots/Plot4" unique_id=154204474]
+collision_layer = 4
+collision_mask = 2
+script = ExtResource("5_interactable")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Farm/Plots/Plot4/InteractableComponent" unique_id=2355603]
+shape = SubResource("Shape_interactable")
+
+[node name="Plot5" type="Area2D" parent="Farm/Plots" unique_id=599445350]
+position = Vector2(232, 152)
+script = ExtResource("4_plot")
+
+[node name="CropSprite" type="Sprite2D" parent="Farm/Plots/Plot5" unique_id=1330527060]
+visible = false
+texture_filter = 1
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Farm/Plots/Plot5" unique_id=486177194]
+shape = SubResource("Shape_plot")
+
+[node name="InteractableComponent" type="Area2D" parent="Farm/Plots/Plot5" unique_id=2146047690]
+collision_layer = 4
+collision_mask = 2
+script = ExtResource("5_interactable")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Farm/Plots/Plot5/InteractableComponent" unique_id=166866070]
+shape = SubResource("Shape_interactable")

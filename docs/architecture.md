@@ -246,6 +246,73 @@ stages of one crop sit on the same sheet row. Checking the path and the region
 size alone would pass for an in-bounds region that happens to be empty, or for a
 correctly sized region on the wrong crop's row.
 
+## CropPlot
+
+`scripts/objects/crop_plot.gd` owns the SOIL *state*. Growth stays in
+`CropInstance` and the clock stays in `CropGrowthSystem`; the plot never ticks a
+crop itself, so the game still has exactly one growth clock.
+
+**The plot does not draw its own soil.** It exposes `set_dirt_painter(callable)`
+and calls it whenever the soil should change; the farm owns the one
+`TileMapLayer` that paints every plot. One layer for all plots, not one layer
+per plot: otherwise "add 50 plots" means "50 layers".
+
+```
+CropPlot.till() -> state TILLED -> dirt_painter(plot, true)
+										  |
+										  v
+						  Farm/DirtLayer.set_cells_terrain_connect(...)
+```
+
+A null painter is legal and means "no visuals" (headless tests), so state logic
+is unaffected.
+
+```
+EMPTY --till()--> TILLED --plant_seed()--> SEEDED --instance ripe--> READY
+					 ^                                               |
+					 +----------------- harvest() -------------------+
+```
+
+- `SEEDED` covers growing *and* ripe; `is_ready()` distinguishes them, so a UI
+  does not need a fifth state.
+- Harvest returns the soil to `TILLED`, not `EMPTY`: re-hoeing after every crop
+  would be busywork.
+- `till()` refuses any non-`EMPTY` plot, so a stray swing cannot destroy a crop.
+- `plant_seed()` requires `TILLED` + a plantable `CropData` + a growth system,
+  and refuses a second seed on the same plot.
+- State changes emit `state_changed(plot, from, to)`; visuals are applied
+  inside the mutating call, not on the next frame.
+
+### Aiming
+
+`is_in_front_of(player)` compares plot centres against the cell directly ahead
+of the player (tile 16px, snapped grid), rather than distance. "In front" must
+mean the aimed cell: a nearer plot behind the player is *not* a target, and a
+test asserts that facing away aims at nothing.
+
+## Crop gameplay test room
+
+`scenes/test/test_scene_crop_gameplay.tscn` is the first scene where the shipped
+`scenes/player/player.tscn` interacts with crops. Player, its StateMachine and
+`ToolState` are **unmodified**.
+
+The glue lives in `scripts/debug/crop_gameplay_room.gd` and exists because of a
+known gap: `ToolState._apply_locked_effect()` handles `CHOPPING` only; `TILLING`
+and `WATERING` fall through to `pass` because there was no world to act on. The
+controller watches `use_tool` and applies those two effects itself, so the fix
+stays out of the state machine.
+
+- Tool choice is read from `Player.selected_tool`, which is exactly what the
+  real `1`/`2`/`3` handlers set; the room adds no input layer.
+- Facing comes from `Player.facing`, set by the real movement code.
+- One `CropGrowthSystem` is created by the room and handed to every plot.
+- Terrain comes from the shared `tilesets/game_tile_set.tres`, not from
+  one-off sprites: `GameTileMap` layers are created by the room and painted with
+  `set_cells_terrain_connect()`, so the tile set's own autotile rules decide
+  corners and edges. Grass is terrain 0, Dirt is terrain 1.
+- `E` is state-driven: ripe → harvest, tilled → sow, empty → hint, growing →
+  wait.
+
 ## Crop growth
 
 Two pieces, split so the rules can be tested without a scene or a clock:
