@@ -1,26 +1,18 @@
-## Glue between the shipped Player and a farm grid of CropPlot nodes.
+## Debug harness around the reusable Farm scene.
 ##
-## Nothing here extends or edits Player, its StateMachine or ToolState. The
-## Player still picks tools (1/2/3), plays the swing and emits input; this
-## controller watches it and applies the WORLD effect for the two tools
-## ToolState deliberately leaves alone:
+## This room is NOT the farm: the world, the plots and the growth clock live in
+## scenes/farm/farm.tscn. The harness only adds what a test room needs and that
+## the real game must not inherit:
 ##
-##   ToolState._apply_locked_effect() handles CHOPPING only. TILLING and
-##   WATERING fall through to `pass` because there was no world to act on.
-##   Adding the effect here keeps the change out of the state machine.
+##   - a debug HUD (CanvasLayer + seed selector + log);
+##   - input glue: ToolState handles CHOPPING only, so `use_tool` is mapped onto
+##     Farm.till()/Farm.water() here instead of editing the state machine;
+##   - the E behaviour (seed vs harvest) driven by plot state;
+##   - test hooks so cases can step actions without synthesising input.
 ##
-## Effects fire on "use_tool" pressed (intent), not on animation_finished, so
-## the test room reacts on the key press and does not depend on animation
-## timing. One swing = one effect, guarded by the tool state re-entry check.
-@tool
+## It never owns a CropGrowthSystem, never paints terrain and never touches a
+## CropPlot's internals directly - every effect goes through Farm's API.
 extends Node2D
-
-const ItemDBScript := preload("res://scripts/systems/item_db.gd")
-const CropDBScript := preload("res://scripts/systems/crop_db.gd")
-const GrowthSystemScript := preload("res://scripts/systems/crop_growth_system.gd")
-## Preloaded rather than referenced via class_name: a bare `godot --script` run
-## on a fresh clone has no class cache yet, and CropPlot.State would not resolve.
-const CropPlotScript := preload("res://scripts/objects/crop_plot.gd")
 
 const COLOR_TEXT := Color(0.87, 0.88, 0.9)
 const COLOR_DIM := Color(0.6, 0.62, 0.68)
@@ -31,20 +23,15 @@ const COLOR_CARD_EDGE := Color(0.25, 0.27, 0.33)
 
 const GENERATED := "generated_"
 
-## Terrain ids inside game_tile_set.tres terrain_set 0.
-const TERRAIN_GRASS := 0
-const TERRAIN_DIRT := 1
-
-## The one growth clock for this scene. Never create a second one.
-var growth
-
-## Shared layer that draws tilled soil for every plot. One layer, not one per
-## plot: see docs/architecture.md "CropPlot".
-var dirt_layer: TileMapLayer
-var items
-var crops
+## Preloaded, not the class_name: the room can be loaded by a bare `--script`
+## run on a fresh clone where the global class cache does not exist yet.
+const FarmScript := preload("res://scripts/gameplay/farm.gd")
+const CropPlotScript := preload("res://scripts/objects/crop_plot.gd")
 
 var selected_crop_id: StringName = &""
+
+var _farm: FarmScript = null
+var _player: Player = null
 
 var _hud_status: Label
 var _hud_seed_row: HBoxContainer
@@ -53,145 +40,58 @@ var _hud_target: Label
 
 var _last_use_frame := -1
 
-## Turned off by the scene test so growth can be stepped deterministically.
-## Gameplay leaves it true; the plot never ticks growth itself either way.
-var auto_tick := true
+
+## Growth clock owned by the Farm. Exposed read-only so existing tests that
+## stepped `room.growth` keep working against the one real system.
+var growth:
+	get:
+		return _farm.growth if _farm != null else null
+
+
+## Forwarded to the Farm so a test can step growth deterministically.
+var auto_tick: bool:
+	get:
+		return _farm.auto_tick if _farm != null else true
+	set(value):
+		if _farm != null:
+			_farm.auto_tick = value
 
 
 func _ready() -> void:
 	if Engine.is_editor_hint():
 		return
-	items = ItemDBScript.new()
-	items.load_default_catalog()
-	crops = CropDBScript.new()
-	crops.load_default_catalog(items)
-
-	growth = GrowthSystemScript.new()
-	growth.stage_changed.connect(_on_stage_changed)
-	growth.crop_ready.connect(_on_crop_ready)
-	growth.crop_harvested.connect(_on_crop_harvested)
-
-	_setup_terrain()
-
-	for plot in get_plots():
-		plot.setup(growth)
-		plot.set_dirt_painter(_paint_soil)
-
-	_select_first_plantable_crop()
+	_farm = get_node_or_null("Farm") as FarmScript
+	if _farm == null:
+		push_warning("CropGameplayRoom: Farm instance missing")
+		return
+	_player = get_player()
+	if selected_crop_id == &"":
+		_select_first_plantable_crop()
 	_build_hud()
 
 
 func _process(_delta: float) -> void:
-	if Engine.is_editor_hint() or growth == null:
+	if Engine.is_editor_hint() or _farm == null:
 		return
-	# The single shared clock. The test can set auto_tick = false and drive this
-	# itself; gameplay leaves it true.
-	if auto_tick:
-		growth.tick(_delta)
-	_sync_plots()
 	_refresh_hud()
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if Engine.is_editor_hint() or growth == null:
+	if Engine.is_editor_hint() or _farm == null:
 		return
 
 	if event.is_action_pressed("use_tool"):
 		# Player._unhandled_input also reacts to this and starts the swing. Node
-		# order is not guaranteed, so the effect is applied here from the locked
-		# tool the Player already has; see _apply_tool_effect().
+		# order is not guaranteed, so the effect is applied from the locked tool
+		# the Player already has.
 		_apply_tool_effect()
 		return
 
 	if event.is_action_pressed("interact"):
-		# Player also reacts (it walks the Interactable group). For plots we act
-		# on the aimed cell instead, which is what "E on the plot in front"
-		# means. Marking the frame stops a double action.
+		# Player also walks the Interactable group; for plots we act on the
+		# aimed cell instead, which is what "E on the plot in front" means.
 		_apply_interact()
 		return
-
-
-# --- terrain ----------------------------------------------------------------
-
-## Builds the shared grid layers. Grass is painted once as the base; the dirt
-## layer starts empty and only gains cells when a plot is tilled.
-func _setup_terrain() -> void:
-	var farm := get_node_or_null("Farm") as Node2D
-	if farm == null:
-		push_warning("CropGameplayRoom: Farm node missing")
-		return
-
-	var tileset := load("res://tilesets/game_tile_set.tres") as TileSet
-	if tileset == null:
-		push_warning("CropGameplayRoom: game_tile_set.tres not found")
-		return
-
-	var grass := _ensure_layer(farm, "GrassLayer", 0)
-	var dirt := _ensure_layer(farm, "DirtLayer", 1)
-	grass.tile_set = tileset
-	dirt.tile_set = tileset
-	dirt_layer = dirt
-
-	# Grass covers the playfield with a margin so walking off the plots still
-	# shows ground rather than the void.
-	var rect := _playfield_cells()
-	var base: Array[Vector2i] = []
-	for x in range(rect.position.x, rect.end.x):
-		for y in range(rect.position.y, rect.end.y):
-			base.append(Vector2i(x, y))
-	grass.set_cells_terrain_connect(base, 0, TERRAIN_GRASS)
-
-	# Any plot that is already tilled when the scene loads must show soil.
-	for plot in get_plots():
-		_paint_soil(plot, plot.is_tilled())
-
-
-func _ensure_layer(farm: Node2D, layer_name: String, z: int) -> TileMapLayer:
-	var existing := farm.get_node_or_null(layer_name) as TileMapLayer
-	if existing != null:
-		return existing
-	var layer := TileMapLayer.new()
-	layer.name = layer_name
-	layer.z_index = z
-	farm.add_child(layer)
-	return layer
-
-
-## One-cell margin around the plot grid, clamped to the map's own extent.
-func _playfield_cells() -> Rect2i:
-	var plots := get_plots()
-	if plots.is_empty():
-		return Rect2i(-8, -6, 16, 12)
-	var layer := dirt_layer
-	var min_cell := Vector2i(1 << 30, 1 << 30)
-	var max_cell := Vector2i(-(1 << 30), -(1 << 30))
-	for plot in plots:
-		var cell: Vector2i = layer.local_to_map(plot.global_position)
-		min_cell = Vector2i(mini(min_cell.x, cell.x), mini(min_cell.y, cell.y))
-		max_cell = Vector2i(maxi(max_cell.x, cell.x), maxi(max_cell.y, cell.y))
-	return Rect2i(min_cell - Vector2i(9, 7), (max_cell - min_cell) + Vector2i(19, 15))
-
-
-## Soil painter handed to every plot. Called on till and on harvest.
-func _paint_soil(plot, is_tilled: bool) -> void:
-	if dirt_layer == null:
-		return
-	var cell: Vector2i = dirt_layer.local_to_map(plot.global_position)
-	if is_tilled:
-		dirt_layer.set_cells_terrain_connect([cell], 0, TERRAIN_DIRT)
-	elif dirt_layer.get_cell_source_id(cell) != -1:
-		# Untilled: clear the cell so grass shows through again.
-		dirt_layer.erase_cell(cell)
-		_reconnect_dirt()
-
-
-## Removing a cell from a terrain patch leaves a hole; re-running the connect
-## over the remaining cells makes the autotile redraw its neighbours' corners.
-func _reconnect_dirt() -> void:
-	var cells := dirt_layer.get_used_cells()
-	if cells.is_empty():
-		return
-	dirt_layer.set_cells_terrain_connect(cells, 0, TERRAIN_DIRT)
 
 
 # --- tool + interact effects ------------------------------------------------
@@ -211,7 +111,7 @@ func _apply_tool_effect() -> void:
 			var plot = aim_plot(player)
 			if plot == null:
 				_log("Hoe: no plot in front.")
-			elif plot.till():
+			elif _farm.till(plot):
 				_log("Hoed plot at %s." % _plot_label(plot))
 			else:
 				_log("Hoe: %s is already tilled." % _plot_label(plot))
@@ -219,7 +119,7 @@ func _apply_tool_effect() -> void:
 			var plot = aim_plot(player)
 			if plot == null:
 				_log("Watering can: no plot in front.")
-			elif plot.water():
+			elif _farm.water(plot):
 				_log("Watered %s (2x for 20s)." % _plot_label(plot))
 			else:
 				_log("Watering can: nothing to water there.")
@@ -228,8 +128,7 @@ func _apply_tool_effect() -> void:
 			_log("No farming effect for %s here." % player.get_selected_tool_label())
 
 
-## E: seed the aimed plot, or harvest it when ripe. Which one depends on state,
-## so the same key covers both without a modal.
+## E: seed the aimed plot, or harvest it when ripe.
 func _apply_interact() -> void:
 	var player := get_player()
 	if player == null:
@@ -240,7 +139,7 @@ func _apply_interact() -> void:
 		return
 
 	if plot.is_ready():
-		var result: Dictionary = plot.harvest()
+		var result: Dictionary = _farm.harvest(plot)
 		if result.ok:
 			_log("Harvested %d x %s (Inventory untouched)." % [result.amount, result.item_id])
 		else:
@@ -248,12 +147,11 @@ func _apply_interact() -> void:
 		return
 
 	if plot.state == CropPlotScript.State.TILLED:
-		var data = crops.get_crop_data(selected_crop_id)
-		if data == null:
+		if selected_crop_id == &"":
 			_log("E: no seed selected.")
 			return
-		if plot.plant_seed(data):
-			_log("Planted %s." % data.display_name)
+		if _farm.plant(plot, selected_crop_id):
+			_log("Planted %s." % _farm.get_crop_data(selected_crop_id).display_name)
 		else:
 			_log("Planting refused.")
 		return
@@ -268,23 +166,17 @@ func _apply_interact() -> void:
 # --- queries ----------------------------------------------------------------
 
 func get_player() -> Player:
-	var player := get_node_or_null("Farm/Player") as Player
+	if _player != null and is_instance_valid(_player):
+		return _player
+	var player := get_node_or_null("Player") as Player
 	if player == null:
-		player = get_node_or_null("Player") as Player
+		player = get_node_or_null("Farm/Player") as Player
+	_player = player
 	return player
 
 
-## Plots live under Farm/Plots so the farm (not each plot) owns the layers.
-## Falls back to direct children so older scenes in this repo still load.
 func get_plots() -> Array:
-	var found: Array = []
-	var root := get_node_or_null("Farm/Plots")
-	if root == null:
-		root = self
-	for child in root.get_children():
-		if child is CropPlotScript:
-			found.append(child)
-	return found
+	return _farm.get_plots() if _farm != null else []
 
 
 ## The plot in the cell directly ahead of the player, or null.
@@ -296,9 +188,9 @@ func aim_plot(player: Player):
 
 
 func select_crop(crop_id: StringName) -> bool:
-	if not crops.has_crop(crop_id):
+	if _farm == null or not _farm.has_crop(crop_id):
 		return false
-	var data = crops.get_crop_data(crop_id)
+	var data = _farm.get_crop_data(crop_id)
 	if data == null or not data.is_plantable():
 		return false
 	selected_crop_id = crop_id
@@ -307,30 +199,8 @@ func select_crop(crop_id: StringName) -> bool:
 	return true
 
 
-func selected_crop() -> CropData:
-	return crops.get_crop_data(selected_crop_id) if crops != null else null
-
-
-# --- growth signal wiring ---------------------------------------------------
-
-func _on_stage_changed(crop_id: StringName, from: int, to: int) -> void:
-	for plot in get_plots():
-		if plot.instance != null and plot.instance.crop_id == crop_id:
-			plot.sync_from_instance()
-	_log("%s reached stage %d." % [crop_id, to + 1])
-
-
-func _on_crop_ready(crop_id: StringName) -> void:
-	_log("%s is ready to harvest (E)." % crop_id)
-
-
-func _on_crop_harvested(crop_id: StringName, item_id: StringName, amount: int) -> void:
-	_log("Harvested %d x %s." % [amount, item_id])
-
-
-func _sync_plots() -> void:
-	for plot in get_plots():
-		plot.sync_from_instance()
+func selected_crop():
+	return _farm.get_crop_data(selected_crop_id) if _farm != null else null
 
 
 # --- HUD --------------------------------------------------------------------
@@ -434,7 +304,7 @@ func _select_first_plantable_crop() -> void:
 
 
 func _sorted_crops() -> Array:
-	var list: Array = crops.get_all_crops() if crops != null else []
+	var list: Array = _farm.all_crops() if _farm != null else []
 	list.sort_custom(func(a, b): return String(a.id) < String(b.id))
 	return list
 

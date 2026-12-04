@@ -426,8 +426,8 @@ func _terrain_layers() -> void:
 	if farm == null:
 		return
 
-	var grass := farm.get_node_or_null("GrassLayer") as TileMapLayer
-	var dirt := farm.get_node_or_null("DirtLayer") as TileMapLayer
+	var grass := farm.get_node_or_null("World/GrassLayer") as TileMapLayer
+	var dirt := farm.get_node_or_null("World/DirtLayer") as TileMapLayer
 	check("one shared GrassLayer", grass != null, true)
 	check("one shared DirtLayer", dirt != null, true)
 	check("grass layer painted", grass.get_used_cells().size() > 0, true)
@@ -480,7 +480,7 @@ func _dirt_autotile() -> void:
 # --- helpers ----------------------------------------------------------------
 
 func _dirt_layer() -> TileMapLayer:
-	return _room.get_node("Farm/DirtLayer") as TileMapLayer
+	return _room.get_node("Farm/World/DirtLayer") as TileMapLayer
 
 func _hud_text() -> String:
 	var label := _room.find_child("generated_panel", true, false)

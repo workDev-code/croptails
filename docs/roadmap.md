@@ -37,6 +37,9 @@ and exits 0; the same holds on a copy with no `.godot/` cache.
 - [x] `CropPlot`: `EMPTY -> TILLED -> SEEDED -> READY` (soil state; growth stays in CropInstance)
 - [x] Gameplay test room with the shipped Player: hoe, sow, water, harvest (111 assertions)
 - [x] Terrain reuse: grass + dirt autotiles from `game_tile_set.tres`; farm owns the layers, plots only report state
+- [x] Extract reusable `scenes/farm/farm.tscn` (+ `farm.gd`); test room and (future) Main instance the same scene; 10-check `tests/test_farm_scene.gd`
+- [ ] Instance Farm in Main without double terrain (island grass vs baked farm grass)
+- [x] CropPlot is one reusable scene (`scenes/objects/crop_plot.tscn`); farms instance it instead of pasting sprite/collision/interactable per plot
 - [ ] Refactor `tool.gd` target lookup (duck-typed `get_target_position()` / `hit()`)
 - [x] Tilling works: hoe changes soil tile (test room only, via CropPlot)
 - [x] Planting: seed item places a crop on a tilled plot (test room; seed cost not charged)

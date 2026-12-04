@@ -35,3 +35,8 @@ script = ExtResource("5_ach0f")
 
 [node name="Tool" type="Node" parent="StateMachine" unique_id=807641961]
 script = ExtResource("7_tool")
+
+[node name="Camera2D" type="Camera2D" parent="." unique_id=1285057107]
+zoom = Vector2(2, 2)
+position_smoothing_enabled = true
+position_smoothing_speed = 8.0

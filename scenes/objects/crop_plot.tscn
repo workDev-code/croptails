@@ -1,0 +1,22 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" uid="uid://cg41326245o63" path="res://scripts/objects/crop_plot.gd" id="1_plot"]
+[ext_resource type="PackedScene" uid="uid://djxk8q2ntuvw0" path="res://scenes/components/interactable.tscn" id="2_interactable"]
+
+[sub_resource type="RectangleShape2D" id="Shape_plot"]
+size = Vector2(16, 16)
+
+[node name="CropPlot" type="Area2D" unique_id=1668958574]
+script = ExtResource("1_plot")
+
+[node name="CropSprite" type="Sprite2D" parent="." unique_id=1152830370]
+visible = false
+texture_filter = 1
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=116824816]
+shape = SubResource("Shape_plot")
+
+[node name="InteractableComponent" parent="." unique_id=857346968 instance=ExtResource("2_interactable")]
+
+[node name="CollisionShape2D" parent="InteractableComponent" index="0"]
+position = Vector2(0, 0)

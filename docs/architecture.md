@@ -252,6 +252,23 @@ correctly sized region on the wrong crop's row.
 `CropInstance` and the clock stays in `CropGrowthSystem`; the plot never ticks a
 crop itself, so the game still has exactly one growth clock.
 
+**The plot subtree is one scene, instanced once per plot.**
+`scenes/objects/crop_plot.tscn` declares the whole node:
+
+```
+CropPlot (Area2D, CropPlot script)
+├── CropSprite             Sprite2D, hidden until planted
+├── CollisionShape2D       16x16 soil footprint
+└── InteractableComponent  instance of scenes/components/interactable.tscn
+```
+
+`scenes/farm/farm.tscn` places six of them under `Plots`, each as
+`instance=ExtResource(...)` plus a `position`. No scene lists `CropSprite`,
+`CollisionShape2D` or `InteractableComponent` under a plot again: adding a node
+to a plot (a picker cursor, a highlight, a new collision layer) is a one-file
+change, and every plot gets it. A test in `tests/test_farm_scene.gd` asserts
+both the instance path and that `farm.tscn` contains no pasted plot children.
+
 **The plot does not draw its own soil.** It exposes `set_dirt_painter(callable)`
 and calls it whenever the soil should change; the farm owns the one
 `TileMapLayer` that paints every plot. One layer for all plots, not one layer
@@ -290,6 +307,64 @@ of the player (tile 16px, snapped grid), rather than distance. "In front" must
 mean the aimed cell: a nearer plot behind the player is *not* a target, and a
 test asserts that facing away aims at nothing.
 
+## Farm scene
+
+`scenes/farm/farm.tscn` is the reusable farm world; `scripts/gameplay/farm.gd`
+is its coordinator. The same scene is meant to be instanced by the main world
+and by the gameplay test room, so there is one farming implementation, not two.
+
+```
+Farm (Node2D, farm.gd)
+├── World (Node2D)
+│   ├── GrassLayer   TileMapLayer, grass baked in the scene (336 cells)
+│   └── DirtLayer    TileMapLayer, empty until a plot is tilled (z = 1)
+├── Plots (Node2D)
+│   ├── Plot0        instance of scenes/objects/crop_plot.tscn
+│   └── ... Plot5    same scene, different position
+└── (controller lives on the root, see note below)
+```
+
+- **Scene defines structure.** Both layers carry their `tile_set`, and the grass
+  `tile_map_data` is stored in the `.tscn`, so the map is visible and editable
+  in the Godot editor. Nothing is generated at runtime.
+- **`FarmController` is not a separate node.** The task's target tree had a
+  `FarmController (Node)` child; the controller responsibilities live directly
+  on the `Farm` root script instead, which keeps one node instead of an empty
+  pass-through. Behaviour is identical.
+- **One plot definition.** Every plot is an instance of
+  `scenes/objects/crop_plot.tscn` (`Area2D` + `CropSprite` + `CollisionShape2D`
+  16x16 + `InteractableComponent` with a radius-12 area), so a fix to a plot
+  happens in exactly one file.
+
+### Farm responsibilities
+
+- Own the single `CropGrowthSystem`, the `ItemDB` and the `CropDB`.
+- Give every `CropPlot` the clock (`setup(growth)`) and the shared soil painter.
+- Tick the clock (`auto_tick`) and keep plots in sync with it.
+- Paint/erase the one `DirtLayer` cell per plot on every state change.
+- Expose `till / plant / water / harvest / tick` so callers never reach into a
+  plot's internals. Every action is also announced via signals
+  (`plot_tilled`, `crop_planted`, `crop_watered`, `crop_harvested_plot`,
+  `crop_stage_changed`, `crop_ready`, `crop_harvested`).
+
+### What stays out of Farm
+
+`CropPlot` still owns the per-plot soil state machine, `CropInstance` still owns
+stage/water timers, `CropGrowthSystem` still owns the clock, and `CropData` /
+`CropDB` still own crop content. Farm never imports HUD, debug UI or `Player`,
+and it never creates a `TileMapLayer` — terrain is declared, not built.
+
+### Main world integration (open decision)
+
+Farm is **not** instanced in `scenes/world/main.tscn` yet. The island already
+draws ground via `Island/GameTileMap/{Water,Grass}` at `(35,134)`, and Farm's
+baked grass covers world `x48..384 / y16..256`, which overlaps it. Instancing
+Farm as-is would draw two ground layers on top of each other. The two clean
+options are (a) an opt-out so Farm's `GrassLayer` only shows when it replaces the
+island floor, or (b) re-placing/retiring the island grass under the farm area.
+That is a level-layout decision, so it is reported rather than guessed. No Main
+node was changed for this task.
+
 ## Crop gameplay test room
 
 `scenes/test/test_scene_crop_gameplay.tscn` is the first scene where the shipped
@@ -305,11 +380,13 @@ stays out of the state machine.
 - Tool choice is read from `Player.selected_tool`, which is exactly what the
   real `1`/`2`/`3` handlers set; the room adds no input layer.
 - Facing comes from `Player.facing`, set by the real movement code.
-- One `CropGrowthSystem` is created by the room and handed to every plot.
-- Terrain comes from the shared `tilesets/game_tile_set.tres`, not from
-  one-off sprites: `GameTileMap` layers are created by the room and painted with
-  `set_cells_terrain_connect()`, so the tile set's own autotile rules decide
-  corners and edges. Grass is terrain 0, Dirt is terrain 1.
+- Neither the growth clock nor the terrain is built by the room: both live in
+  `scenes/farm/farm.tscn` (`Farm`), which the room instances as a child. The
+  room only reaches the farm through its API (`till`, `plant`, `water`,
+  `harvest`, `tick`); it owns no `CropGrowthSystem` and no `TileMapLayer`.
+- `Farm` resolves `World/GrassLayer` (grass baked into the scene) and
+  `World/DirtLayer` (empty until tilled). Autotile rules come from
+  `tilesets/game_tile_set.tres`: Grass is terrain 0, Dirt is terrain 1.
 - `E` is state-driven: ripe → harvest, tilled → sow, empty → hint, growing →
   wait.
 

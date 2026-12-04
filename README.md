@@ -68,7 +68,16 @@ godot --path . scenes/test/test_scene_crop_gameplay.tscn
 
 The debug seed selector in the HUD picks between every plantable crop in
 `CropDB`; nothing is hardcoded to wheat or eggplant. Only the plot directly
-ahead of the player is targeted, and one `CropGrowthSystem` drives every plot.
+ahead of the player is targeted, and one `CropGrowthSystem` (owned by the
+reusable `scenes/farm/farm.tscn`) drives every plot. Each plot is an instance of
+`scenes/objects/crop_plot.tscn`, so its sprite, collision and interactable area
+are declared once instead of copy-pasted per plot.
+
+This room is only a harness (HUD, input glue, seed selection). The farm world,
+including the grass/dirt layers, lives in `scenes/farm/farm.tscn` and is
+intended to be instanced by the main world too. It is not mapped into Main yet,
+because its baked grass would overlap the island floor; see
+`docs/architecture.md` → "Main world integration".
 
 ## Controls
 
@@ -101,16 +110,16 @@ errors.
 | `KNOWN FIXED` | A bug that has been fixed; promote the assertion to `check()` |
 | `SETUP ERROR` | The fixture could not be built (missing scene, hang) — fails the run |
 
-Current status: **293 passed, 0 failed, 1 known fail** (B1, see
+Current status: **1070 passed, 0 failed, 1 known fail** (B1, see
 `docs/decisions.md`). Suites: chopping, stump, world, inventory, item_db,
-item_catalog.
+item_catalog, farm_scene, and the crop/growth/room suites.
 
 ## Layout
 
 ```
 assets/          art (mostly unused so far; see docs/architecture.md)
 docs/            architecture, decisions, roadmap
-scenes/          components, environment, houses, player, test fixtures, world
+scenes/          components, environment, farm, houses, objects, player, test fixtures, world
 scripts/         GDScript; scenes/ mirror, systems/ engine-agnostic data
 resources/       shared Resources: player SpriteFrames, one .tres per item
 tests/           headless test suites and runner
