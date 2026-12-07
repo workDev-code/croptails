@@ -70,6 +70,8 @@ func _sprite_swap() -> void:
 	check_true("tree collision disabled", tree.get_node("TreeCollision").disabled)
 	check_true("node still exists", is_instance_valid(tree))
 	check_true("flagged as stump", tree.is_stump)
+	check_false("stump receiver is disabled", tree.choppable.is_choppable())
+	check("stump receiver is off the collision layer", tree.choppable.collision_layer, 0)
 	check_false("no StumpCollision node was added", tree.has_node("StumpCollision"))
 
 

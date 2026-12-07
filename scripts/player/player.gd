@@ -9,6 +9,8 @@ var current_state: String = "Idle"
 var selected_tool: PlayerConstants.Tool = PlayerConstants.Tool.TILLING
 var last_movement_key: String = "NONE"
 
+@onready var tool_hitbox := get_node_or_null("ToolHitbox") as ToolHitbox
+
 
 func get_movement_input() -> Vector2:
 	var input_vector := Vector2(

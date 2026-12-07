@@ -7,8 +7,7 @@ signal chopped(tree: BaseTree)
 ## The tree sprite is 16x32 and centred, so the node origin sits in the middle
 ## of the canopy, 16 px above where the trunk meets the ground. The stump sprite
 ## is 16x16 with its art bottom 8 px above its own centre, hence its offset.
-## Every gameplay query that wants "where does this tree stand" must use
-## get_trunk_position() instead of position.
+## Keep this ground anchor aligned with the Choppable position in tree.tscn.
 const TRUNK_OFFSET := Vector2(0, 16)
 
 @export var max_hp: int = 3
@@ -20,11 +19,13 @@ var is_stump: bool = false
 @onready var tree_sprite: Sprite2D = $TreeSprite
 @onready var stump_sprite: Sprite2D = $StumpSprite
 @onready var tree_collision: CollisionShape2D = $TreeCollision
+@onready var choppable: Choppable = $Choppable
 
 
 func _ready() -> void:
 	add_to_group("tree")
 	current_hp = max_hp
+	choppable.chopped.connect(take_damage)
 	print("[TREE] %s ready with health %d" % [tree_name, current_hp])
 
 
@@ -53,11 +54,12 @@ func break_tree() -> void:
 	if is_stump:
 		return
 	is_stump = true
+	choppable.disable()
 
 	tree_sprite.visible = false
 	stump_sprite.visible = true
 	# No stump collision exists; disabling the tree one is all that is needed.
-	tree_collision.disabled = true
+	tree_collision.set_deferred("disabled", true)
 
 	print("[TREE] %s became a stump" % tree_name)
 	chopped.emit(self)

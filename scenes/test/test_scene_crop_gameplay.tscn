@@ -1,18 +1,13 @@
 [gd_scene format=3 uid="uid://0spnq72vybyt"]
 
-[ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="1_player"]
+[ext_resource type="PackedScene" uid="uid://clo8x3sfatevm" path="res://scenes/player/player.tscn" id="1_player"]
 [ext_resource type="Script" uid="uid://dvihbfqp8pwwv" path="res://scripts/debug/crop_gameplay_room.gd" id="2_room"]
 [ext_resource type="PackedScene" path="res://scenes/farm/farm.tscn" id="3_farm"]
 
-[node name="TestSceneCropGameplay" type="Node2D"]
+[node name="TestSceneCropGameplay" type="Node2D" unique_id=1410035915]
 script = ExtResource("2_room")
 
-[node name="Farm" parent="." instance=ExtResource("3_farm")]
+[node name="Farm" parent="." unique_id=1964898260 instance=ExtResource("3_farm")]
 
-[node name="Player" parent="." instance=ExtResource("1_player")]
+[node name="Player" parent="." unique_id=573864031 instance=ExtResource("1_player")]
 position = Vector2(200, 120)
-
-[node name="Camera2D" parent="Player"]
-zoom = Vector2(3, 3)
-position_smoothing_enabled = true
-position_smoothing_speed = 8.0

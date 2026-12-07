@@ -19,12 +19,12 @@ var locked_facing: PlayerConstants.Facing
 var locked_animation: StringName = &""
 var _has_lock: bool = false
 
-## Reach of a tool swing, measured from the player to the tree TRUNK.
-## 24 px ~= 1.5 tiles: close enough to read as "touching the tree".
-const TOOL_REACH: float = 24.0
-## Max lateral offset from the swing direction. A quarter tile keeps the swing
-## aimed in front of the player instead of sweeping a wide arc sideways.
-const TOOL_SIDE_TOLERANCE: float = 10.0
+const FACING_DIRECTIONS := {
+	PlayerConstants.Facing.FRONT: Vector2.DOWN,
+	PlayerConstants.Facing.BACK: Vector2.UP,
+	PlayerConstants.Facing.LEFT: Vector2.LEFT,
+	PlayerConstants.Facing.RIGHT: Vector2.RIGHT,
+}
 
 
 func enter() -> void:
@@ -58,6 +58,7 @@ func on_animation_finished() -> void:
 	# state must still end or the player would be locked in Tool forever.
 	var finished_own_animation := animated_sprite.animation == locked_animation
 	if finished_own_animation:
+		_has_lock = false # Consume the swing before dispatching the hit.
 		print("[ANIMATION] Finished: %s" % animated_sprite.animation)
 		var player := actor as Player
 		if player != null:
@@ -85,52 +86,11 @@ func get_locked_tool_label() -> String:
 func _apply_locked_effect(player: Player) -> void:
 	match locked_tool:
 		PlayerConstants.Tool.CHOPPING:
-			_try_chop_tree(player)
+			if player.tool_hitbox != null:
+				player.tool_hitbox.perform_attack(FACING_DIRECTIONS[locked_facing], 1)
 		_:
 			# TILLING / WATERING: no world effect implemented yet.
 			pass
-
-
-func _try_chop_tree(player: Player) -> void:
-	var facing_vector := Vector2.ZERO
-	match locked_facing:
-		PlayerConstants.Facing.FRONT:
-			facing_vector = Vector2.DOWN
-		PlayerConstants.Facing.BACK:
-			facing_vector = Vector2.UP
-		PlayerConstants.Facing.LEFT:
-			facing_vector = Vector2.LEFT
-		PlayerConstants.Facing.RIGHT:
-			facing_vector = Vector2.RIGHT
-
-	var closest_tree: BaseTree = null
-	var closest_distance := INF
-	for node in player.get_tree().get_nodes_in_group("tree"):
-		var tree := node as BaseTree
-		if tree == null or tree.is_queued_for_deletion():
-			continue
-		# Stumps stay in the group so they can still block movement, but they
-		# are no longer a chopping target.
-		if tree.is_stump:
-			continue
-
-		# Measure to the trunk, not the sprite origin. The origin sits in the
-		# middle of the canopy 16 px above the ground, so distance from it would
-		# make a player standing at the trunk read as "beside the tree".
-		var offset: Vector2 = tree.get_trunk_position() - player.global_position
-		var forward_distance: float = offset.dot(facing_vector)
-		var side_distance: float = absf(offset.cross(facing_vector))
-		if forward_distance < 0.0 or forward_distance > TOOL_REACH or side_distance > TOOL_SIDE_TOLERANCE:
-			continue
-		if forward_distance < closest_distance:
-			closest_distance = forward_distance
-			closest_tree = tree
-
-	if closest_tree != null:
-		print("[AXE] Hit %s" % closest_tree.tree_name)
-		closest_tree.take_damage(1)
-	else:
-		print("[AXE] No tree in front")
 
 
 func physics_update(_delta: float) -> void:

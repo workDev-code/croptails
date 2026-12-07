@@ -25,10 +25,11 @@ left, only `TileMapLayer`.
 Player
 ├── AnimatedSprite2D       SpriteFrames: idle/walk/chopping/tilling/watering x 4 directions
 ├── CollisionShape2D       CircleShape2D radius 4 at (0, 3)
-└── StateMachine           NodeStateMachine
-	├── Idle               reads movement input, switches to Walk
-	├── Walk               move_and_slide at 90 px/s, switches back to Idle
-	└── Tool               one swing: lock input, play animation, apply effect
+├── StateMachine           NodeStateMachine
+│   ├── Idle               reads movement input, switches to Walk
+│   ├── Walk               move_and_slide at 90 px/s, switches back to Idle
+│   └── Tool               one swing: lock input, play animation, apply effect
+└── ToolHitbox             Area2D with an editor-configured CollisionShape2D
 ```
 
 ### State machine rules
@@ -52,26 +53,47 @@ reports proximity and intent.
 
 ## Trees
 
-`BaseTree` is a `StaticBody2D` with two sprite children and one collision shape:
+`BaseTree` stays a `StaticBody2D` for movement collision:
 
 ```
 Tree
 ├── TreeSprite       16x32, visible while alive
 ├── StumpSprite      16x16, visible after being chopped down
-└── TreeCollision    12x10 at (0, 12), disabled once chopped
+├── TreeCollision    12x10 at (0, 12), disabled once chopped
+└── Choppable        Area2D at (0, 16), with a small trunk CollisionShape2D
 ```
 
 ### Sprite origin convention — read this before touching tree code
 
 The tree sprite is **centred**, so the node origin is the middle of the canopy,
-not the ground. The trunk meets the ground 16 px below the origin. Any gameplay
-query that needs "where does this tree stand" must call
-`BaseTree.get_trunk_position()`; using `global_position` directly causes
-off-by-16 px bugs (this cost a whole debugging session — see
-`docs/decisions.md`).
+not the ground. The trunk meets the ground 16 px below the origin. `Choppable`
+is placed there in the scene; `BaseTree.get_trunk_position()` still exposes the
+same location to existing callers.
 
 The stump sprite is 16x16 but its art bottom also sits at `y+13`, which is why
 it carries `offset = (0, 8)`.
+
+### Axe hits
+
+On `animation_finished`, `ToolState` hands the locked direction and damage to
+`ToolHitbox.perform_attack()`. It rotates its 20x24 rectangle, centered 12 px
+forward, and runs an immediate physics shape query against areas only. It picks
+the nearest enabled overlapping `Choppable` with its origin in front of the
+player (squared distance, then node path for exact ties). The rectangle is the
+swing volume: target shapes can overlap its edges from outside.
+
+`Choppable.receive_chop()` emits `chopped(damage)`; `BaseTree` connects that
+signal to `take_damage()`. A stump disables its receiver and movement collision.
+To add a bush or log, add a `Choppable` Area2D with a shape, put the area on
+layer 4, and connect its signal to that object's own damage handler.
+
+| Node | Collision layer | Mask |
+| --- | --- | --- |
+| Standing tree body | 1: Ground | None |
+| Player body | 2: Player | 1: Ground |
+| Interactable | 3: Interactable | 2: Player |
+| Choppable | 4: Choppable (`8`) | None |
+| ToolHitbox | None | 4: Choppable (`8`) |
 
 ## Inventory
 

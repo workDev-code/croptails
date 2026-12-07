@@ -2,6 +2,7 @@
 
 [ext_resource type="Texture2D" uid="uid://c7ij3cd4cbxaq" path="res://assets/game/objects/basic_grass_biom_things.png" id="1_tree_texture"]
 [ext_resource type="Script" uid="uid://v1s5yyfg14hc" path="res://scripts/environment/trees/tree.gd" id="2_tree_script"]
+[ext_resource type="Script" uid="uid://dbnim3f8xnmpj" path="res://scripts/components/choppable.gd" id="3_choppable"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_tree"]
 atlas = ExtResource("1_tree_texture")
@@ -13,6 +14,9 @@ region = Rect2(80, 32, 16, 16)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_tree"]
 size = Vector2(12, 10)
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_choppable"]
+radius = 1.0
 
 [node name="Tree" type="StaticBody2D" unique_id=1508824094]
 collision_mask = 0
@@ -29,3 +33,13 @@ offset = Vector2(0, 8)
 [node name="TreeCollision" type="CollisionShape2D" parent="." unique_id=484116069]
 position = Vector2(0, 12)
 shape = SubResource("RectangleShape2D_tree")
+
+[node name="Choppable" type="Area2D" parent="." unique_id=1629752524]
+position = Vector2(0, 16)
+collision_layer = 8
+collision_mask = 0
+monitoring = false
+script = ExtResource("3_choppable")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Choppable" unique_id=1792966208]
+shape = SubResource("CircleShape2D_choppable")

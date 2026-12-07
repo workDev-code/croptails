@@ -62,9 +62,10 @@ were effectively unchoppable from the natural standing position.
 
 **Decision.** Keep the sprite origin where it is and define the convention
 explicitly: `BaseTree.TRUNK_OFFSET` plus `get_trunk_position()`. The collision
-moved to `y+12` and shrank to 12x10 so it matches the visible trunk. Chop reach
-is measured from `get_trunk_position()`, with named constants `TOOL_REACH` (24 px)
-and `TOOL_SIDE_TOLERANCE` (10 px).
+moved to `y+12` and shrank to 12x10 so it matches the visible trunk. The original
+chop code measured reach from `get_trunk_position()`. The component-based version
+uses a `Choppable` shape placed at that same trunk anchor, and the axe query uses
+an editor-configured rectangle 24 px forward and 10 px to either side.
 
 **Rejected alternative.** Moving the origin to the trunk base via
 `Sprite2D.offset`. It is arguably cleaner for a top-down game, but it would shift

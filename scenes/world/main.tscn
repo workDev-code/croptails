@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://c5ju7tgikutwh"]
 
-[ext_resource type="PackedScene" uid="uid://brewmuoalrf7e" path="res://scenes/environment/island/island.tscn" id="1_island"]
+[ext_resource type="PackedScene" path="res://scenes/environment/island/island.tscn" id="1_island"]
 [ext_resource type="PackedScene" uid="uid://clo8x3sfatevm" path="res://scenes/player/player.tscn" id="2_player"]
 [ext_resource type="PackedScene" uid="uid://cs2a3hk7nu825" path="res://scenes/environment/trees/tree.tscn" id="3_tree"]
 
@@ -10,12 +10,6 @@
 
 [node name="Player" parent="." unique_id=97941805 instance=ExtResource("2_player")]
 position = Vector2(257, 220)
-
-[node name="Camera2D" parent="Player"]
-limit_left = -10
-limit_top = -120
-limit_right = 680
-limit_bottom = 490
 
 [node name="Tree" parent="." unique_id=982037111 instance=ExtResource("3_tree")]
 position = Vector2(380, 202)
