@@ -51,6 +51,21 @@ Player
 `Door` uses it: `Door` owns the animation and the collision, the component only
 reports proximity and intent.
 
+## Ground pickups
+
+`scenes/objects/collectable.tscn` is a stack on the ground. Set its `item` to an
+`ItemData` resource (which supplies the ID and sprite) and set `amount` in the
+Inspector. The scene reuses `Interactable` and is collected with **E**, not by
+walking over it. `Player.receive_item()` adds to that player's Inventory; any
+unaccepted amount stays on the ground. The pickup blocks repeat transfers while
+updating inventory and removes itself after the full stack is transferred.
+
+The tree scene's `TreeDrop` adapter listens to the one-time `BaseTree.chopped`
+signal, not the per-hit `Choppable.chopped` signal. By default it spawns one
+wood pickup at the trunk as a sibling of the tree. `BaseTree` and the tool states
+do not know about pickups. The existing first-overlapping E target rule is
+unchanged. Crop harvesting and pickup persistence are not wired to this MVP.
+
 ## Trees
 
 `BaseTree` stays a `StaticBody2D` for movement collision:

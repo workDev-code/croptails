@@ -1,0 +1,19 @@
+[gd_scene format=3 uid="uid://b81o4byeu8jfe"]
+
+[ext_resource type="PackedScene" uid="uid://clo8x3sfatevm" path="res://scenes/player/player.tscn" id="1_player"]
+[ext_resource type="PackedScene" path="res://scenes/objects/collectable.tscn" id="2_collectable"]
+[ext_resource type="Resource" uid="uid://brknydvgn4vxv" path="res://resources/items/wood.tres" id="3_wood"]
+[ext_resource type="PackedScene" uid="uid://cs2a3hk7nu825" path="res://scenes/environment/trees/tree.tscn" id="4_tree"]
+
+[node name="TestSceneCollectable" type="Node2D" unique_id=1892967877]
+
+[node name="Player" parent="." unique_id=724328479 instance=ExtResource("1_player")]
+position = Vector2(96, 96)
+
+[node name="PlacedWood" parent="." unique_id=1937873388 instance=ExtResource("2_collectable")]
+position = Vector2(144, 96)
+item = ExtResource("3_wood")
+amount = 2
+
+[node name="Tree" parent="." unique_id=1108139646 instance=ExtResource("4_tree")]
+position = Vector2(200, 80)

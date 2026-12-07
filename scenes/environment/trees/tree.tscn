@@ -3,6 +3,8 @@
 [ext_resource type="Texture2D" uid="uid://c7ij3cd4cbxaq" path="res://assets/game/objects/basic_grass_biom_things.png" id="1_tree_texture"]
 [ext_resource type="Script" uid="uid://v1s5yyfg14hc" path="res://scripts/environment/trees/tree.gd" id="2_tree_script"]
 [ext_resource type="Script" uid="uid://dbnim3f8xnmpj" path="res://scripts/components/choppable.gd" id="3_choppable"]
+[ext_resource type="Script" uid="uid://dik6njlghymfn" path="res://scripts/environment/trees/tree_drop.gd" id="4_drop"]
+[ext_resource type="Resource" uid="uid://brknydvgn4vxv" path="res://resources/items/wood.tres" id="5_wood"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_tree"]
 atlas = ExtResource("1_tree_texture")
@@ -10,7 +12,7 @@ region = Rect2(0, 0, 16, 32)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_stump"]
 atlas = ExtResource("1_tree_texture")
-region = Rect2(80, 32, 16, 16)
+region = Rect2(64, 32, 16, 16)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_tree"]
 size = Vector2(12, 10)
@@ -43,3 +45,9 @@ script = ExtResource("3_choppable")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Choppable" unique_id=1792966208]
 shape = SubResource("CircleShape2D_choppable")
+
+[node name="TreeDrop" type="Node" parent="." unique_id=1820064661]
+script = ExtResource("4_drop")
+item = ExtResource("5_wood")
+
+[connection signal="chopped" from="." to="TreeDrop" method="_on_tree_chopped"]

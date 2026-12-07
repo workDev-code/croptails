@@ -7,7 +7,8 @@ signal chopped(tree: BaseTree)
 ## The tree sprite is 16x32 and centred, so the node origin sits in the middle
 ## of the canopy, 16 px above where the trunk meets the ground. The stump sprite
 ## is 16x16 with its art bottom 8 px above its own centre, hence its offset.
-## Keep this ground anchor aligned with the Choppable position in tree.tscn.
+## Every gameplay query that wants "where does this tree stand" must use
+## get_trunk_position() instead of position.
 const TRUNK_OFFSET := Vector2(0, 16)
 
 @export var max_hp: int = 3

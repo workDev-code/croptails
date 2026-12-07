@@ -8,6 +8,7 @@ var facing: PlayerConstants.Facing = PlayerConstants.Facing.FRONT
 var current_state: String = "Idle"
 var selected_tool: PlayerConstants.Tool = PlayerConstants.Tool.TILLING
 var last_movement_key: String = "NONE"
+var inventory := Inventory.new()
 
 @onready var tool_hitbox := get_node_or_null("ToolHitbox") as ToolHitbox
 
@@ -96,6 +97,11 @@ func _unhandled_input(event: InputEvent) -> void:
 
 	if event.is_action_pressed("interact"):
 		try_interact()
+
+
+## Adds items to this player's inventory and returns the amount left over.
+func receive_item(item_id: StringName, amount: int) -> int:
+	return inventory.add(item_id, amount)
 
 
 func try_interact() -> void:
