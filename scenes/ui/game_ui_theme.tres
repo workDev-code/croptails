@@ -1,0 +1,15 @@
+[gd_resource type="Theme" format=3 uid="uid://cej1rlhe3faql"]
+
+[ext_resource type="Texture2D" uid="uid://bme12cl2vrr3" path="res://assets/ui/sprite_sheet_for_basic_pack.png" id="1_nhbk8"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_5gges"]
+atlas = ExtResource("1_nhbk8")
+region = Rect2(201, 105, 30, 30)
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_nhbk8"]
+texture = SubResource("AtlasTexture_5gges")
+region_rect = Rect2(7, 7, 16, 16)
+
+[resource]
+DarkWoodPanel/base_type = &"PanelContainer"
+DarkWoodPanel/styles/panel = SubResource("StyleBoxTexture_nhbk8")

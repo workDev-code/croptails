@@ -1,3 +1,12 @@
 [gd_scene format=3 uid="uid://cmcu2dhlreaay"]
 
-[node name="ToolsPanel" type="Node2D" unique_id=1659215528]
+[ext_resource type="Theme" uid="uid://cej1rlhe3faql" path="res://scenes/ui/game_ui_theme.tres" id="1_cxwb3"]
+
+[node name="ToolsPanel" type="PanelContainer" unique_id=261214533]
+anchors_preset = -1
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_right = -1.0
+offset_bottom = 1.0
+theme = ExtResource("1_cxwb3")
+theme_type_variation = &"DarkWoodPanel"
