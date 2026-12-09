@@ -6,11 +6,13 @@ extends Node2D
 
 @onready var _farm: Farm = $Farm
 @onready var _player: Player = $Player
+@onready var _tools_panel: ToolsPanel = $HUD/ToolsPanel
 
 
 func _ready() -> void:
 	_player.farming_tool_used.connect(_on_farming_tool_used)
 	_player.interaction_unhandled.connect(_on_interaction_unhandled)
+	_tools_panel.bind_player(_player)
 
 
 func _on_farming_tool_used(tool: PlayerConstants.Tool, direction: Vector2i) -> void:

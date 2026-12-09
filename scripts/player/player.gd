@@ -5,6 +5,8 @@ extends CharacterBody2D
 signal farming_tool_used(tool: PlayerConstants.Tool, direction: Vector2i)
 ## Fallback for world interactions that don't use an overlapping Area2D.
 signal interaction_unhandled
+## Emitted when the selected tool actually changes (not on re-select).
+signal tool_changed(tool: PlayerConstants.Tool)
 
 const MOVE_SPEED: float = 90.0
 const DEBUG_MOVEMENT: bool = false
@@ -76,18 +78,15 @@ func get_selected_tool_label() -> String:
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("select_chopping"):
-		selected_tool = PlayerConstants.Tool.CHOPPING
-		print("[TOOL] Selected: %s" % get_selected_tool_label())
+		_select_tool(PlayerConstants.Tool.CHOPPING)
 		return
 
 	if event.is_action_pressed("select_tilling"):
-		selected_tool = PlayerConstants.Tool.TILLING
-		print("[TOOL] Selected: %s" % get_selected_tool_label())
+		_select_tool(PlayerConstants.Tool.TILLING)
 		return
 
 	if event.is_action_pressed("select_watering"):
-		selected_tool = PlayerConstants.Tool.WATERING
-		print("[TOOL] Selected: %s" % get_selected_tool_label())
+		_select_tool(PlayerConstants.Tool.WATERING)
 		return
 
 	if event.is_action_pressed("use_tool"):
@@ -102,6 +101,14 @@ func _unhandled_input(event: InputEvent) -> void:
 
 	if event.is_action_pressed("interact"):
 		try_interact()
+
+
+func _select_tool(tool: PlayerConstants.Tool) -> void:
+	if tool == selected_tool:
+		return
+	selected_tool = tool
+	print("[TOOL] Selected: %s" % get_selected_tool_label())
+	tool_changed.emit(tool)
 
 
 ## Adds items to this player's inventory and returns the amount left over.
