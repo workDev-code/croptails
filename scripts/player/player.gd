@@ -1,6 +1,11 @@
 class_name Player
 extends CharacterBody2D
 
+## The active swing's locked tool and direction, after its animation finishes.
+signal farming_tool_used(tool: PlayerConstants.Tool, direction: Vector2i)
+## Fallback for world interactions that don't use an overlapping Area2D.
+signal interaction_unhandled
+
 const MOVE_SPEED: float = 90.0
 const DEBUG_MOVEMENT: bool = false
 
@@ -110,7 +115,7 @@ func try_interact() -> void:
 		if interactable != null and interactable.overlaps_body(self):
 			interactable.interact(self)
 			return
-	print("[INPUT] Interaction requested: no target")
+	interaction_unhandled.emit()
 
 
 func _ready() -> void:

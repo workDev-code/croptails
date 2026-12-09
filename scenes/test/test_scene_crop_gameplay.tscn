@@ -2,7 +2,7 @@
 
 [ext_resource type="PackedScene" uid="uid://clo8x3sfatevm" path="res://scenes/player/player.tscn" id="1_player"]
 [ext_resource type="Script" uid="uid://dvihbfqp8pwwv" path="res://scripts/debug/crop_gameplay_room.gd" id="2_room"]
-[ext_resource type="PackedScene" path="res://scenes/farm/farm.tscn" id="3_farm"]
+[ext_resource type="PackedScene" uid="uid://chg77do2ce6i2" path="res://scenes/farm/farm.tscn" id="3_farm"]
 
 [node name="TestSceneCropGameplay" type="Node2D" unique_id=1410035915]
 script = ExtResource("2_room")
@@ -11,3 +11,8 @@ script = ExtResource("2_room")
 
 [node name="Player" parent="." unique_id=573864031 instance=ExtResource("1_player")]
 position = Vector2(200, 120)
+
+[node name="Camera2D" parent="Player" index="3" unique_id=1285057107]
+zoom = Vector2(3, 3)
+
+[editable path="Player"]

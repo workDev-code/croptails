@@ -17,6 +17,7 @@ texture_filter = 1
 shape = SubResource("Shape_plot")
 
 [node name="InteractableComponent" parent="." unique_id=857346968 instance=ExtResource("2_interactable")]
+use_overlap_interaction = false
 
 [node name="CollisionShape2D" parent="InteractableComponent" index="0"]
 position = Vector2(0, 0)

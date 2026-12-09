@@ -19,14 +19,6 @@ var locked_facing: PlayerConstants.Facing
 var locked_animation: StringName = &""
 var _has_lock: bool = false
 
-const FACING_DIRECTIONS := {
-	PlayerConstants.Facing.FRONT: Vector2.DOWN,
-	PlayerConstants.Facing.BACK: Vector2.UP,
-	PlayerConstants.Facing.LEFT: Vector2.LEFT,
-	PlayerConstants.Facing.RIGHT: Vector2.RIGHT,
-}
-
-
 func enter() -> void:
 	_has_lock = false
 	if actor == null:
@@ -84,13 +76,13 @@ func get_locked_tool_label() -> String:
 
 
 func _apply_locked_effect(player: Player) -> void:
+	var direction := PlayerConstants.facing_to_direction(locked_facing)
 	match locked_tool:
 		PlayerConstants.Tool.CHOPPING:
 			if player.tool_hitbox != null:
-				player.tool_hitbox.perform_attack(FACING_DIRECTIONS[locked_facing], 1)
-		_:
-			# TILLING / WATERING: no world effect implemented yet.
-			pass
+				player.tool_hitbox.perform_attack(Vector2(direction), 1)
+		PlayerConstants.Tool.TILLING, PlayerConstants.Tool.WATERING:
+			player.farming_tool_used.emit(locked_tool, direction)
 
 
 func physics_update(_delta: float) -> void:

@@ -44,8 +44,8 @@ Player
 ## Interactables
 
 `scenes/components/interactable.tscn` is a reusable `Area2D` component. It emits
-`player_entered`, `player_exited` and `interacted`, and adds itself to the
-`interactable` group. `Player.try_interact()` iterates that group and calls
+`player_entered`, `player_exited` and `interacted`, and by default adds itself
+to the `interactable` group. `Player.try_interact()` iterates that group and calls
 `interact()` on the first area that overlaps the player.
 
 `Door` uses it: `Door` owns the animation and the collision, the component only
@@ -347,7 +347,7 @@ test asserts that facing away aims at nothing.
 ## Farm scene
 
 `scenes/farm/farm.tscn` is the reusable farm world; `scripts/gameplay/farm.gd`
-is its coordinator. The same scene is meant to be instanced by the main world
+is its coordinator. The same scene is instanced by the main world
 and by the gameplay test room, so there is one farming implementation, not two.
 
 ```
@@ -391,28 +391,29 @@ stage/water timers, `CropGrowthSystem` still owns the clock, and `CropData` /
 `CropDB` still own crop content. Farm never imports HUD, debug UI or `Player`,
 and it never creates a `TileMapLayer` — terrain is declared, not built.
 
-### Main world integration (open decision)
+### Main world integration
 
-Farm is **not** instanced in `scenes/world/main.tscn` yet. The island already
-draws ground via `Island/GameTileMap/{Water,Grass}` at `(35,134)`, and Farm's
-baked grass covers world `x48..384 / y16..256`, which overlaps it. Instancing
-Farm as-is would draw two ground layers on top of each other. The two clean
-options are (a) an opt-out so Farm's `GrassLayer` only shows when it replaces the
-island floor, or (b) re-placing/retiring the island grass under the farm area.
-That is a level-layout decision, so it is reported rather than guessed. No Main
-node was changed for this task.
+`scenes/world/main.tscn` instances Farm southeast of the player spawn. Its six
+plots align with the island's 16px grass grid; this instance disables
+`World/GrassLayer` and draws `DirtLayer` between the island and player. The
+standalone farm still has its baked grass. Farm converts world positions to
+DirtLayer-local cells for both soil painting and aiming.
+
+The Main controller listens for the player's completed hoe and watering-can
+swings and aims using the facing locked at swing start. `E` checks regular
+overlapping interactions first (e.g. doors and drops), then aims at the farm
+cell in front of the player. Plot components opt out of overlap selection so
+nearby plots cannot intercept that input. The controller calls Farm's same
+public API; it sows a configurable starter crop (wheat) and reports harvest
+without modifying Inventory.
 
 ## Crop gameplay test room
 
 `scenes/test/test_scene_crop_gameplay.tscn` is the first scene where the shipped
-`scenes/player/player.tscn` interacts with crops. Player, its StateMachine and
-`ToolState` are **unmodified**.
-
-The glue lives in `scripts/debug/crop_gameplay_room.gd` and exists because of a
-known gap: `ToolState._apply_locked_effect()` handles `CHOPPING` only; `TILLING`
-and `WATERING` fall through to `pass` because there was no world to act on. The
-controller watches `use_tool` and applies those two effects itself, so the fix
-stays out of the state machine.
+`scenes/player/player.tscn` interacts with crops in a standalone room. The debug glue in
+`scripts/debug/crop_gameplay_room.gd` still applies hoe and watering effects
+on `use_tool` directly and exposes test hooks. Unlike Main, it does not wait
+for the swing animation before applying them.
 
 - Tool choice is read from `Player.selected_tool`, which is exactly what the
   real `1`/`2`/`3` handlers set; the room adds no input layer.

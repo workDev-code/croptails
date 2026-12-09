@@ -11,10 +11,15 @@ signal player_exited(player: Node2D)
 signal interacted(player: Node2D)
 
 
+## False for targets selected by facing rather than by body overlap.
+@export var use_overlap_interaction := true
+
+
 ## Thiết lập kết nối signal Area2D ngay khi component được khởi tạo.
 ## Godot gọi hàm này một lần sau khi node và các node con đã sẵn sàng.
 func _ready() -> void:
-    add_to_group("interactable")
+    if use_overlap_interaction:
+        add_to_group("interactable")
     # Tự động gọi hàm xử lý khi có một PhysicsBody đi vào vùng Area2D.
     body_entered.connect(_on_body_entered)
     # Tự động gọi hàm xử lý khi một PhysicsBody rời khỏi vùng Area2D.

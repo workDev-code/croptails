@@ -42,14 +42,10 @@ var instance = null
 var dirt_painter: Callable = Callable()
 
 var _crop_sprite: Sprite2D
-var _interactable: Area2D
 
 
 func _ready() -> void:
 	_crop_sprite = get_node_or_null("CropSprite") as Sprite2D
-	_interactable = get_node_or_null("InteractableComponent") as Area2D
-	if _interactable != null and not _interactable.interacted.is_connected(_on_interacted):
-		_interactable.interacted.connect(_on_interacted)
 	_apply_visuals()
 
 
@@ -183,19 +179,7 @@ func is_in_front_of(player: Player) -> bool:
 		and absf(global_position.y - aimed.y) <= FRONT_TOLERANCE
 
 
-## Used by the Player's own E handler, which asks the Interactable group and
-## calls interact() without knowing anything about plots.
-func interact(_player: Node2D) -> void:
-	# The controller listens to this signal and decides what E means right now
-	# (seed vs harvest), because that depends on the selected seed and tools.
-	pass
-
-
 # --- internals --------------------------------------------------------------
-
-func _on_interacted(_player: Node2D) -> void:
-	pass
-
 
 func _index_of_instance() -> int:
 	if growth == null or instance == null:

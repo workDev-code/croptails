@@ -15,7 +15,8 @@ godot --path . --editor            # open in the editor
 ```
 
 The main scene is `scenes/world/main.tscn`: the island, the player at their
-spawn point, a camera following the player at 2x zoom, and three trees.
+spawn point, a camera following the player at 2x zoom, three trees, and a
+six-plot farm just southeast of spawn.
 
 ## Crop test room
 
@@ -73,11 +74,11 @@ reusable `scenes/farm/farm.tscn`) drives every plot. Each plot is an instance of
 `scenes/objects/crop_plot.tscn`, so its sprite, collision and interactable area
 are declared once instead of copy-pasted per plot.
 
-This room is only a harness (HUD, input glue, seed selection). The farm world,
-including the grass/dirt layers, lives in `scenes/farm/farm.tscn` and is
-intended to be instanced by the main world too. It is not mapped into Main yet,
-because its baked grass would overlap the island floor; see
-`docs/architecture.md` → "Main world integration".
+This room is only a harness (HUD, input glue, seed selection). Both the room
+and Main reuse `scenes/farm/farm.tscn`. Main uses the island's grass instead
+of the farm's baked grass. In Main, face a plot and use the same controls;
+`E` sows wheat on tilled soil or harvests a ripe crop. Farming does not charge
+seeds or add harvested crops to Inventory yet.
 
 ## Controls
 
@@ -88,7 +89,7 @@ because its baked grass would overlap the island floor; see
 | `2` | Select hoe (tilling) |
 | `3` | Select watering can |
 | `Space` | Use the selected tool |
-| `E` | Interact (open/close doors) |
+| `E` | Interact (e.g. doors, drops, sow/harvest a plot) |
 
 ## Testing
 
@@ -110,9 +111,8 @@ errors.
 | `KNOWN FIXED` | A bug that has been fixed; promote the assertion to `check()` |
 | `SETUP ERROR` | The fixture could not be built (missing scene, hang) — fails the run |
 
-Current status: **1070 passed, 0 failed, 1 known fail** (B1, see
-`docs/decisions.md`). Suites: chopping, stump, world, inventory, item_db,
-item_catalog, farm_scene, and the crop/growth/room suites.
+Current status: **1130 passed, 0 failed, 1 known fail** (B1, see
+`docs/decisions.md`). The world suite covers farming and chopping in Main.
 
 ## Layout
 

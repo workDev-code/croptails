@@ -102,6 +102,17 @@ func get_plots() -> Array:
 	return found
 
 
+## Look up exactly one cell ahead in the farm's own grid, even when moved.
+func get_plot_ahead(world_position: Vector2, direction: Vector2i) -> CropPlot:
+	if dirt_layer == null:
+		return null
+	var aimed := _soil_cell(world_position) + direction
+	for plot: CropPlot in get_plots():
+		if _soil_cell(plot.global_position) == aimed:
+			return plot
+	return null
+
+
 ## Hoe the plot. Returns true only when the soil actually changed.
 func till(plot) -> bool:
 	if plot == null:
@@ -176,11 +187,15 @@ func _find_layer(layer_name: String) -> TileMapLayer:
 	return layer
 
 
+func _soil_cell(world_position: Vector2) -> Vector2i:
+	return dirt_layer.local_to_map(dirt_layer.to_local(world_position))
+
+
 ## Soil painter handed to every plot. Called on every plot state change.
 func _paint_soil(plot, is_tilled: bool) -> void:
 	if dirt_layer == null:
 		return
-	var cell: Vector2i = dirt_layer.local_to_map(plot.global_position)
+	var cell: Vector2i = _soil_cell(plot.global_position)
 	if is_tilled:
 		dirt_layer.set_cells_terrain_connect([cell], 0, TERRAIN_DIRT)
 	elif dirt_layer.get_cell_source_id(cell) != -1:

@@ -3,10 +3,39 @@
 [ext_resource type="PackedScene" path="res://scenes/environment/island/island.tscn" id="1_island"]
 [ext_resource type="PackedScene" uid="uid://clo8x3sfatevm" path="res://scenes/player/player.tscn" id="2_player"]
 [ext_resource type="PackedScene" uid="uid://cs2a3hk7nu825" path="res://scenes/environment/trees/tree.tscn" id="3_tree"]
+[ext_resource type="PackedScene" uid="uid://chg77do2ce6i2" path="res://scenes/farm/farm.tscn" id="4_farm"]
+[ext_resource type="Script" uid="uid://bk3gp3iy540yf" path="res://scripts/world/main.gd" id="5_main"]
 
 [node name="Main" type="Node2D" unique_id=1274912060]
+script = ExtResource("5_main")
 
 [node name="Island" parent="." unique_id=1015470740 instance=ExtResource("1_island")]
+
+[node name="Farm" parent="." unique_id=159831756 instance=ExtResource("4_farm")]
+position = Vector2(67, 134)
+
+[node name="GrassLayer" parent="Farm/World" parent_id_path=PackedInt32Array(159831756, 538327362) index="0" unique_id=1753411016]
+enabled = false
+
+[node name="DirtLayer" parent="Farm/World" parent_id_path=PackedInt32Array(159831756, 538327362) index="1" unique_id=470201179]
+z_index = 0
+
+[node name="FarmBorder" type="Line2D" parent="Farm" unique_id=1289439209]
+points = PackedVector2Array(192, 128, 240, 128, 240, 160, 192, 160)
+closed = true
+width = 1.0
+default_color = Color(0.2, 0.29, 0.15, 0.65)
+
+[node name="FarmSign" type="Label" parent="Farm" unique_id=1273136975]
+offset_left = 150.0
+offset_top = 164.0
+offset_right = 282.0
+theme_override_colors/font_color = Color(1, 0.97, 0.83, 1)
+theme_override_colors/font_outline_color = Color(0.2, 0.29, 0.15, 1)
+theme_override_constants/outline_size = 4
+theme_override_font_sizes/font_size = 9
+text = "Farm · 2 / 3 + Space · E"
+horizontal_alignment = 1
 
 [node name="Player" parent="." unique_id=97941805 instance=ExtResource("2_player")]
 position = Vector2(257, 220)
@@ -19,3 +48,5 @@ position = Vector2(140, 202)
 
 [node name="Tree3" parent="." unique_id=1640337179 instance=ExtResource("3_tree")]
 position = Vector2(380, 254)
+
+[editable path="Farm"]

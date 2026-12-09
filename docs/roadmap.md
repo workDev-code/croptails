@@ -37,14 +37,14 @@ and exits 0; the same holds on a copy with no `.godot/` cache.
 - [x] `CropPlot`: `EMPTY -> TILLED -> SEEDED -> READY` (soil state; growth stays in CropInstance)
 - [x] Gameplay test room with the shipped Player: hoe, sow, water, harvest (111 assertions)
 - [x] Terrain reuse: grass + dirt autotiles from `game_tile_set.tres`; farm owns the layers, plots only report state
-- [x] Extract reusable `scenes/farm/farm.tscn` (+ `farm.gd`); test room and (future) Main instance the same scene; 10-check `tests/test_farm_scene.gd`
-- [ ] Instance Farm in Main without double terrain (island grass vs baked farm grass)
+- [x] Extract reusable `scenes/farm/farm.tscn` (+ `farm.gd`); test room and Main instance the same scene; 10-check `tests/test_farm_scene.gd`
+- [x] Instance Farm in Main without double terrain (island grass vs baked farm grass)
 - [x] CropPlot is one reusable scene (`scenes/objects/crop_plot.tscn`); farms instance it instead of pasting sprite/collision/interactable per plot
 - [ ] Refactor `tool.gd` target lookup (duck-typed `get_target_position()` / `hit()`)
-- [x] Tilling works: hoe changes soil tile (test room only, via CropPlot)
-- [x] Planting: seed item places a crop on a tilled plot (test room; seed cost not charged)
-- [x] Watering: accelerates growth (test room; no water resource)
-- [ ] Harvest: ready crop returns an item and resets the plot
+- [x] Tilling works: hoe changes soil tile (Main and test room, via CropPlot)
+- [x] Planting: seed item places a crop on a tilled plot (Main and test room; seed cost not charged)
+- [x] Watering: accelerates growth (Main and test room; no water resource)
+- [ ] Harvest: deliver the yield to Inventory (Main and test room already reset the crop to tilled soil)
 
 Available art: `assets/game/crops/crops.png` is a 6x2 grid of 16px cells, one
 crop per row (row 0 wheat, row 1 the purple root crop used for eggplant). Per

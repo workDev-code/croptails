@@ -1,7 +1,7 @@
 ## Main scene integration.
 ##
 ## Verifies the playable world wiring: island terrain, player spawn, camera
-## setup, trees placed on clear grass, and a full walk-up-and-chop loop.
+## setup, trees and farm plots on clear grass, and both gameplay loops.
 ##
 ## Also documents the open door bug (B1) as a KNOWN FAIL so it cannot be
 ## forgotten without turning the suite red.
@@ -22,6 +22,8 @@ func run_suite() -> void:
 	await _case("scene structure and camera", _structure)
 	await _case("trees sit on clear grass", _tree_placement)
 	await _case("walk up to a tree and chop it", _chop_loop)
+	await _case("farm uses the island floor", _farm_placement)
+	await _case("walk to the farm and grow a crop", _farm_loop)
 	await _case("closed door respects the player (B1)", _door_b1)
 
 
@@ -111,6 +113,74 @@ func _chop_loop() -> void:
 	for other in _trees():
 		if other != tree:
 			check_false("%s untouched" % other.name, other.is_stump)
+
+
+func _farm_placement() -> void:
+	var farm := _world.get_node("Farm") as Farm
+	var house := _world.get_node("Island/GameTileMap/LargeHouse/HouseTilemap")
+	check_false("farm's standalone grass is disabled", farm.grass_layer.enabled)
+	check_true("island grass stays enabled", _grass().enabled)
+	check_true("farm dirt stays enabled", farm.dirt_layer.enabled)
+	check("six farm plots", farm.get_plots().size(), 6)
+	for plot: CropPlot in farm.get_plots():
+		var center := plot.global_position
+		check("%s centered on an island grass cell" % plot.name,
+			_grass().to_global(_grass().map_to_local(_grass().local_to_map(_grass().to_local(center)))), center)
+		check_true("%s on island grass" % plot.name, _has_cell(_grass(), center))
+		check_false("%s outside the house" % plot.name,
+			_has_cell(house.get_node("Wall"), center) or _has_cell(house.get_node("Floor"), center))
+
+
+func _farm_loop() -> void:
+	var farm := _world.get_node("Farm") as Farm
+	farm.auto_tick = false
+	var plot := farm.get_node("Plots/Plot0") as CropPlot
+	var adjacent := farm.get_node("Plots/Plot1") as CropPlot
+
+	press("walk_right")
+	await frames(8)
+	release("walk_right")
+	press("walk_down")
+	for i in 32:
+		await frames(1)
+		if _player.global_position.y >= plot.global_position.y - 20.0:
+			break
+	release("walk_down")
+	await frames(2)
+	check("walked into range of first plot",
+		farm.get_plot_ahead(_player.global_position, Vector2i.DOWN), plot)
+
+	tap("interact")
+	await frames(2)
+	check("cannot sow until tilled", plot.state, CropPlot.State.EMPTY)
+	tap("select_tilling")
+	tap("use_tool")
+	await frames(2)
+	check("plot stays empty until the swing lands", plot.state, CropPlot.State.EMPTY)
+	tap("select_watering")
+	await frames(40)
+	check("the swing uses the locked hoe", plot.state, CropPlot.State.TILLED)
+	check("neighbor remains untouched", adjacent.state, CropPlot.State.EMPTY)
+	check_true("dirt is painted at the moved plot, not the farm origin",
+		_has_cell(farm.dirt_layer, plot.global_position))
+
+	tap("interact")
+	await frames(2)
+	check("starter crop planted", plot.state, CropPlot.State.SEEDED)
+	if not check("crop in the shared clock", farm.growth.crop_count(), 1):
+		return
+	check("starter crop is wheat", plot.instance.crop_id, &"wheat")
+	tap("use_tool")
+	await frames(40)
+	check_true("watering can watered the crop", plot.is_watered())
+	farm.tick(plot.instance.data.total_seconds())
+	await frames(2)
+	check_true("crop ripened", plot.is_ready())
+	tap("interact")
+	await frames(2)
+	check("harvest returns to tilled", plot.state, CropPlot.State.TILLED)
+	check("harvest removes crop from the shared clock", farm.growth.crop_count(), 0)
+	check_true("harvest leaves soil visible", _has_cell(farm.dirt_layer, plot.global_position))
 
 
 ## B1: closing the door while the player stands in the doorway pins the player

@@ -21,6 +21,17 @@ enum Tool {
 }
 
 
+static func facing_to_direction(facing: Facing) -> Vector2i:
+	match facing:
+		Facing.BACK:
+			return Vector2i.UP
+		Facing.LEFT:
+			return Vector2i.LEFT
+		Facing.RIGHT:
+			return Vector2i.RIGHT
+	return Vector2i.DOWN
+
+
 static func facing_to_name(facing: Facing) -> String:
 	match facing:
 		Facing.FRONT:
