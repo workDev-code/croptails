@@ -1,15 +1,117 @@
 [gd_resource type="Theme" format=3 uid="uid://cej1rlhe3faql"]
 
 [ext_resource type="Texture2D" uid="uid://bme12cl2vrr3" path="res://assets/ui/sprite_sheet_for_basic_pack.png" id="1_nhbk8"]
+[ext_resource type="FontFile" uid="uid://c2g6e0oqto7f6" path="res://assets/ui/pixel_font_sproutlands.ttf" id="2_font"]
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_5gges"]
+[sub_resource type="AtlasTexture" id="AtlasTexture_panel"]
 atlas = ExtResource("1_nhbk8")
 region = Rect2(201, 105, 30, 30)
 
-[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_nhbk8"]
-texture = SubResource("AtlasTexture_5gges")
-region_rect = Rect2(7, 7, 16, 16)
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_panel"]
+content_margin_left = 0.0
+content_margin_top = 0.0
+content_margin_right = 0.0
+content_margin_bottom = 0.0
+texture = SubResource("AtlasTexture_panel")
+texture_margin_left = 4.0
+texture_margin_top = 4.0
+texture_margin_right = 4.0
+texture_margin_bottom = 4.0
+axis_stretch_horizontal = 1
+axis_stretch_vertical = 1
+region_rect = Rect2(0, 0, 30, 30)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_slot_disabled"]
+bg_color = Color(0.1804, 0.1961, 0.2, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.1216, 0.1333, 0.1373, 1)
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_focus"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_slot_hover"]
+bg_color = Color(0.3412, 0.3686, 0.3608, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.7843, 0.6627, 0.2902, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_slot_normal"]
+content_margin_left = 0.0
+content_margin_top = 0.0
+content_margin_right = 0.0
+content_margin_bottom = 0.0
+bg_color = Color(0.2784, 0.2902, 0.2941, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.3412, 0.3686, 0.3608, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_slot_pressed"]
+bg_color = Color(0.2275, 0.2471, 0.251, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.3412, 0.3686, 0.3608, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_selected"]
+bg_color = Color(0.9176, 0.9098, 0.4706, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.7843, 0.6627, 0.2902, 1)
 
 [resource]
 DarkWoodPanel/base_type = &"PanelContainer"
-DarkWoodPanel/styles/panel = SubResource("StyleBoxTexture_nhbk8")
+DarkWoodPanel/styles/panel = SubResource("StyleBoxTexture_panel")
+HBoxContainer/constants/separation = 2
+MarginContainer/constants/margin_bottom = 2
+MarginContainer/constants/margin_left = 2
+MarginContainer/constants/margin_right = 2
+MarginContainer/constants/margin_top = 2
+SeedSlot/base_type = &"Button"
+SeedSlot/colors/font_color = Color(0.9529, 0.898, 0.7608, 1)
+SeedSlot/colors/font_outline_color = Color(0.2784, 0.2902, 0.2941, 1)
+SeedSlot/font_sizes/font_size = 8
+SeedSlot/fonts/font = ExtResource("2_font")
+SeedSlot/styles/disabled = SubResource("StyleBoxFlat_slot_disabled")
+SeedSlot/styles/focus = SubResource("StyleBoxEmpty_focus")
+SeedSlot/styles/hover = SubResource("StyleBoxFlat_slot_hover")
+SeedSlot/styles/normal = SubResource("StyleBoxFlat_slot_normal")
+SeedSlot/styles/pressed = SubResource("StyleBoxFlat_slot_pressed")
+SeedSlotSelected/base_type = &"Button"
+SeedSlotSelected/colors/font_color = Color(0.1804, 0.1961, 0.2, 1)
+SeedSlotSelected/colors/font_outline_color = Color(0.9176, 0.9098, 0.4706, 1)
+SeedSlotSelected/font_sizes/font_size = 8
+SeedSlotSelected/fonts/font = ExtResource("2_font")
+SeedSlotSelected/styles/disabled = SubResource("StyleBoxFlat_slot_disabled")
+SeedSlotSelected/styles/focus = SubResource("StyleBoxEmpty_focus")
+SeedSlotSelected/styles/hover = SubResource("StyleBoxFlat_selected")
+SeedSlotSelected/styles/normal = SubResource("StyleBoxFlat_selected")
+SeedSlotSelected/styles/pressed = SubResource("StyleBoxFlat_selected")
+ToolSlot/base_type = &"Button"
+ToolSlot/colors/font_color = Color(0.9529, 0.898, 0.7608, 1)
+ToolSlot/colors/font_outline_color = Color(0.2784, 0.2902, 0.2941, 1)
+ToolSlot/font_sizes/font_size = 8
+ToolSlot/fonts/font = ExtResource("2_font")
+ToolSlot/styles/disabled = SubResource("StyleBoxFlat_slot_disabled")
+ToolSlot/styles/focus = SubResource("StyleBoxEmpty_focus")
+ToolSlot/styles/hover = SubResource("StyleBoxFlat_slot_hover")
+ToolSlot/styles/normal = SubResource("StyleBoxFlat_slot_normal")
+ToolSlot/styles/pressed = SubResource("StyleBoxFlat_slot_pressed")
+ToolSlotSelected/base_type = &"Button"
+ToolSlotSelected/colors/font_color = Color(0.1804, 0.1961, 0.2, 1)
+ToolSlotSelected/colors/font_outline_color = Color(0.9176, 0.9098, 0.4706, 1)
+ToolSlotSelected/font_sizes/font_size = 8
+ToolSlotSelected/fonts/font = ExtResource("2_font")
+ToolSlotSelected/styles/disabled = SubResource("StyleBoxFlat_slot_disabled")
+ToolSlotSelected/styles/focus = SubResource("StyleBoxEmpty_focus")
+ToolSlotSelected/styles/hover = SubResource("StyleBoxFlat_selected")
+ToolSlotSelected/styles/normal = SubResource("StyleBoxFlat_selected")
+ToolSlotSelected/styles/pressed = SubResource("StyleBoxFlat_selected")

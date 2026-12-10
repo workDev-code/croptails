@@ -5,7 +5,7 @@
 [ext_resource type="PackedScene" uid="uid://cs2a3hk7nu825" path="res://scenes/environment/trees/tree.tscn" id="3_tree"]
 [ext_resource type="PackedScene" uid="uid://chg77do2ce6i2" path="res://scenes/farm/farm.tscn" id="4_farm"]
 [ext_resource type="Script" uid="uid://bk3gp3iy540yf" path="res://scripts/world/main.gd" id="5_main"]
-[ext_resource type="PackedScene" path="res://scenes/ui/tools_panel.tscn" id="6_tools"]
+[ext_resource type="PackedScene" uid="uid://cmcu2dhlreaay" path="res://resources/ui/tools_panel.tscn" id="6_tools"]
 
 [node name="Main" type="Node2D" unique_id=1274912060]
 script = ExtResource("5_main")
@@ -50,16 +50,8 @@ position = Vector2(140, 202)
 [node name="Tree3" parent="." unique_id=1640337179 instance=ExtResource("3_tree")]
 position = Vector2(380, 254)
 
-[editable path="Farm"]
-
 [node name="HUD" type="CanvasLayer" parent="." unique_id=500000001]
 
 [node name="ToolsPanel" parent="HUD" unique_id=500000002 instance=ExtResource("6_tools")]
-anchors_preset = 2
-anchor_top = 1.0
-anchor_bottom = 1.0
-offset_left = 8.0
-offset_top = -36.0
-offset_right = 84.0
-offset_bottom = -8.0
-grow_vertical = 0
+
+[editable path="Farm"]

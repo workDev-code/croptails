@@ -78,15 +78,15 @@ func get_selected_tool_label() -> String:
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("select_chopping"):
-		_select_tool(PlayerConstants.Tool.CHOPPING)
+		select_tool(PlayerConstants.Tool.CHOPPING)
 		return
 
 	if event.is_action_pressed("select_tilling"):
-		_select_tool(PlayerConstants.Tool.TILLING)
+		select_tool(PlayerConstants.Tool.TILLING)
 		return
 
 	if event.is_action_pressed("select_watering"):
-		_select_tool(PlayerConstants.Tool.WATERING)
+		select_tool(PlayerConstants.Tool.WATERING)
 		return
 
 	if event.is_action_pressed("use_tool"):
@@ -103,7 +103,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		try_interact()
 
 
-func _select_tool(tool: PlayerConstants.Tool) -> void:
+func select_tool(tool: PlayerConstants.Tool) -> void:
 	if tool == selected_tool:
 		return
 	selected_tool = tool

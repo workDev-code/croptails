@@ -4,16 +4,54 @@
 
 | Path | Role |
 | --- | --- |
-| `resources/ui/game_theme.tres` | The shared `Theme`. Colours, borders and type variations live here. |
-| `scenes/ui/tools_panel.tscn` | The hotbar scene. Sets `theme = game_theme.tres` on its root. |
-| `scripts/ui/tools_panel.gd` | Behaviour only: builds slots, picks icons, moves the highlight. |
+| `scenes/ui/game_ui_theme.tres` | The shared `Theme`. Colours, borders, fonts, spacing and type variations live here. |
+| `resources/ui/tools_panel.tscn` | The tool panel scene: tool buttons, a divider, seed buttons. Uses `scenes/ui/game_ui_theme.tres`. |
+| `scripts/ui/tools_panel.gd` | Behaviour only: connects buttons to the player and seed state, moves the highlight. |
 | `scenes/world/main.tscn` (`HUD`) | A `CanvasLayer` so the panel stays fixed on screen. |
 
 ## Tools panel
 
-Three 28x28 slots, bottom-left, with the axe, hoe and watering can icons (read
-from `ItemDB`). The slot of the held tool is highlighted. Keys 1/2/3 change the
-tool; `Player` emits `tool_changed`, and the panel listens to it.
+Bottom-left, fixed size **162x36** (set in `main.tscn`). Left to right:
+three tool slots (axe, hoe, watering can), a 1 px divider, and two seed slots
+(wheat, eggplant). Icons are 16 px atlas regions; each slot is 28x28.
+
+- Clicking a tool slot calls `Player.select_tool`; keys 1/2/3 do the same.
+- Clicking a seed slot sets the crop that the next till-then-interact plants.
+- The held tool gets `ToolSlotSelected`; the chosen seed gets `SeedSlotSelected`.
+
+### Values
+
+| Item | Value | Where |
+| --- | --- | --- |
+| Panel frame | `DarkWoodPanel`, 30x30 region, texture margin 4 on all sides, Tile on both axes | `game_ui_theme.tres` |
+| Panel content margin | 0 (the frame is drawn by the texture margin) | `game_ui_theme.tres` |
+| Container margin | 2 px on all sides (`MarginContainer/constants`) | `game_ui_theme.tres` |
+| Container separation | 2 px (`HBoxContainer/constants`) | `game_ui_theme.tres` |
+| Slot size | 28x28 minimum, all slots equal | `tools_panel.tscn` |
+| Slot colours (normal) | dark fill `#474a4b`, border 1 px `#575e5c`, hover border `#c8a731`, pressed fill `#3a3f40`, light text `#f3e5c2`, outline `#474a4b` | `game_ui_theme.tres` |
+| Slot colours (disabled) | fill `#2e3233`, border 1 px `#1f2223` | `game_ui_theme.tres` |
+| Selected colour | yellow fill `#eae178` (sheet yellow), border 1 px `#c8a731`, dark text `#2e3133`, outline `#eae178` | `game_ui_theme.tres` |
+| Key/seed font | `assets/ui/pixel_font_sproutlands.ttf`, size 8 | `game_ui_theme.tres` |
+| Focus | `StyleBoxEmpty` (no focus rectangle) | `game_ui_theme.tres` |
+
+All values are whole pixels. Texture filter stays at the project default
+(Nearest, `textures/canvas_textures/default_texture_filter=0`).
+
+## Variations
+
+| Name | Base type | Used for |
+| --- | --- | --- |
+| `DarkWoodPanel` | `PanelContainer` | Panel frame |
+| `ToolSlot` | `Button` | Tool slot, not selected |
+| `ToolSlotSelected` | `Button` | Tool slot, held tool |
+| `SeedSlot` | `Button` | Seed slot, not selected |
+| `SeedSlotSelected` | `Button` | Seed slot, chosen seed |
+
+Tool and seed slots share one palette so the two groups look the same. Normal
+slots are dark; the selected slot is filled yellow with dark text.
+
+Not yet done: key labels 1/2/3, the seed count label, a palette-coloured divider
+(the divider is still the default `VSeparator`), and the selection tween.
 
 ## How styling works
 
@@ -22,18 +60,12 @@ tool; `Player` emits `tool_changed`, and the panel listens to it.
    on a control with `theme_type_variation`, e.g. `&"ToolSlotSelected"`.
 3. A control's `theme` property (or a parent's) decides which theme applies.
 
-Current variations in `game_theme.tres`:
-
-| Name | Base type | Used for |
-| --- | --- | --- |
-| `ToolSlot` | `PanelContainer` | Unselected hotbar slot |
-| `ToolSlotSelected` | `PanelContainer` | Selected hotbar slot (gold border) |
 
 ## Changing the look
 
-Edit the theme in the editor (open `game_theme.tres` in the Inspector, or
-select the `ToolsPanel` scene and use its Theme property). Changes apply to
-every control that uses the theme, without touching code.
+Edit the theme in the editor (open `scenes/ui/game_ui_theme.tres` in the
+Inspector, or select the `ToolsPanel` scene and use its Theme property).
+Changes apply to every control that uses the theme, without touching code.
 
 To add a variation: in the Theme editor add a type variation with a base type,
 then set `theme_type_variation` in code or in the Inspector.
@@ -45,10 +77,19 @@ then set `theme_type_variation` in code or in the Inspector.
   one-off debug label.
 - Scripts choose **which** variation to use (state); the theme decides **how**
   it looks (style).
-- Keep `game_theme.tres` the only `Theme` the game UI points at, so a whole UI
-  can be restyled in one file.
+- Keep `game_ui_theme.tres` the only `Theme` the game UI points at, so a whole
+  UI can be restyled in one file.
 
 ## Verification
 
-`tests/test_tools_panel.gd` checks the slot count, icons, the theme variations
-and that the highlight follows the player.
+`tests/test_tools_panel.gd` checks:
+
+- the button count and that each button has an icon;
+- the theme resource loads and defines `ToolSlotSelected` and `SeedSlotSelected`;
+- the selected tool uses `ToolSlotSelected` and the others use `ToolSlot`;
+- the selected seed uses `SeedSlotSelected` and the other uses `SeedSlot`;
+- `select_tool` moves the highlight, and a press selects the tool on the player;
+- re-selecting the same tool emits no signal;
+- two seed buttons exist, a press selects that crop, and Main plants the
+  selected seed;
+- `main.tscn` wires the panel (`HUD/ToolsPanel`) to the player.

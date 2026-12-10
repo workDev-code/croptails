@@ -240,3 +240,47 @@ rejection, wrong-type rejection, copy-on-read, catalog loading) and 108 integrat
 assertions in `test_item_catalog.gd` (catalog parses, nine ids register, every
 present icon region is non-empty and inside its atlas, absent icons are exactly the
 two documented ones, files on disk match the catalog).
+
+---
+
+## D9. Tools panel look: one theme, shared palette, fixed 162x36 size
+
+**Status: done.** `resources/ui/tools_panel.tscn`, `scenes/ui/game_ui_theme.tres`,
+`scripts/ui/tools_panel.gd`; covered by `tests/test_tools_panel.gd` (29 assertions).
+
+**Decision.** Every colour, border, font and spacing value lives in
+`game_ui_theme.tres`. Tool slots and seed slots use the same palette and the same
+yellow selected border (`ToolSlotSelected` / `SeedSlotSelected`). The panel is
+exactly 162x36, the size `main.tscn` gives it.
+
+**Why the size is fixed by the content, not by the scene.** The first version
+reached 184x48 because the HBox minimum (164) plus container margin plus the
+StyleBox content margin added up past the slot space. The fix moved the content
+margin to 0 and let the frame come from the texture margin only. Total minimum is
+now 158x32, which fits in 162x36.
+
+**Why the selected state changes the variation, not the style of the slot.** The
+script switches `theme_type_variation` between `ToolSlot` and `ToolSlotSelected`.
+An earlier version set `ToolButtonSelected` on the chosen button and cleared the
+variation on the others. That wiped the slot look from every non-selected button,
+so the slot fill disappeared. The script now passes the group explicitly, so state
+and style stay separate.
+
+**Why no Button theme overrides in the scene.** Spacing was first placed as
+`theme_override_constants` on each container, which breaks the rule that the theme
+is the only place for style. Those overrides were removed; the values now sit under
+`MarginContainer/constants` and `HBoxContainer/constants`.
+
+**Why the seed font is copied into the project.** The pixel font was only in the
+Downloads folder. It now sits in `assets/ui/pixel_font_sproutlands.ttf`, a new asset
+under the pack's non-commercial licence (see `read_me.txt`). The `teemo_*` file is
+an emote sprite sheet, not a font, so it was not used.
+
+**Not done from the spec (open).**
+- Key labels 1/2/3 (pixel font, outline) on the tool slots, and the hidden count
+  label on the seed slots. Nothing was added to the scene for them yet.
+- The 1 px divider uses Godot's default `VSeparator`, not a palette-coloured line.
+- The 1 px icon nudge on selection and the Tween (<=100 ms) with its `@export` switch.
+- A visual check of the final look. Screenshots were rendered, but the image viewer
+  in this environment could not display them, so the result was checked by pixel
+  values only.

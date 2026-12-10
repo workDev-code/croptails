@@ -1,12 +1,94 @@
 [gd_scene format=3 uid="uid://cmcu2dhlreaay"]
 
 [ext_resource type="Theme" uid="uid://cej1rlhe3faql" path="res://scenes/ui/game_ui_theme.tres" id="1_cxwb3"]
+[ext_resource type="Texture2D" uid="uid://dvccb5j7hgqf4" path="res://assets/game/objects/basic_tools_and_meterials.png" id="2_tools"]
+[ext_resource type="Script" uid="uid://b2e66ompmyfom" path="res://scripts/ui/tools_panel.gd" id="3_script"]
+[ext_resource type="Texture2D" uid="uid://byv4hclbjpbnt" path="res://assets/game/crops/crops.png" id="4_crops"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_axe"]
+atlas = ExtResource("2_tools")
+region = Rect2(17, 0, 15, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_hoe"]
+atlas = ExtResource("2_tools")
+region = Rect2(32, 0, 16, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_watering_can"]
+atlas = ExtResource("2_tools")
+region = Rect2(0, 0, 16, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_wheat_seed"]
+atlas = ExtResource("4_crops")
+region = Rect2(2, 2, 12, 13)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_eggplant_seed"]
+atlas = ExtResource("4_crops")
+region = Rect2(2, 18, 12, 13)
 
 [node name="ToolsPanel" type="PanelContainer" unique_id=261214533]
-anchors_preset = -1
-anchor_right = 1.0
+anchors_preset = 2
+anchor_top = 1.0
 anchor_bottom = 1.0
-offset_right = -1.0
-offset_bottom = 1.0
+offset_left = 8.0
+offset_top = -44.0
+offset_right = 170.0
+offset_bottom = -8.0
+grow_vertical = 0
 theme = ExtResource("1_cxwb3")
 theme_type_variation = &"DarkWoodPanel"
+script = ExtResource("3_script")
+
+[node name="MarginContainer" type="MarginContainer" parent="." unique_id=1970843088]
+layout_mode = 2
+
+[node name="HBoxContainer" type="HBoxContainer" parent="MarginContainer" unique_id=678841799]
+layout_mode = 2
+alignment = 1
+
+[node name="Axe" type="Button" parent="MarginContainer/HBoxContainer" unique_id=1679865697]
+custom_minimum_size = Vector2(28, 28)
+layout_mode = 2
+tooltip_text = "Axe (1)"
+focus_mode = 0
+theme_type_variation = &"ToolSlot"
+icon = SubResource("AtlasTexture_axe")
+icon_alignment = 1
+
+[node name="Hoe" type="Button" parent="MarginContainer/HBoxContainer" unique_id=1918169618]
+custom_minimum_size = Vector2(28, 28)
+layout_mode = 2
+tooltip_text = "Hoe (2)"
+focus_mode = 0
+theme_type_variation = &"ToolSlot"
+icon = SubResource("AtlasTexture_hoe")
+icon_alignment = 1
+
+[node name="WaterCan" type="Button" parent="MarginContainer/HBoxContainer" unique_id=1969221775]
+custom_minimum_size = Vector2(28, 28)
+layout_mode = 2
+tooltip_text = "Watering Can (3)"
+focus_mode = 0
+theme_type_variation = &"ToolSlot"
+icon = SubResource("AtlasTexture_watering_can")
+icon_alignment = 1
+
+[node name="Divider" type="VSeparator" parent="MarginContainer/HBoxContainer" unique_id=2100000001]
+layout_mode = 2
+
+[node name="WheatSeed" type="Button" parent="MarginContainer/HBoxContainer" unique_id=2100000002]
+custom_minimum_size = Vector2(28, 28)
+layout_mode = 2
+tooltip_text = "Wheat Seed"
+focus_mode = 0
+theme_type_variation = &"SeedSlot"
+icon = SubResource("AtlasTexture_wheat_seed")
+icon_alignment = 1
+
+[node name="EggplantSeed" type="Button" parent="MarginContainer/HBoxContainer" unique_id=2100000003]
+custom_minimum_size = Vector2(28, 28)
+layout_mode = 2
+tooltip_text = "Eggplant Seed"
+focus_mode = 0
+theme_type_variation = &"SeedSlot"
+icon = SubResource("AtlasTexture_eggplant_seed")
+icon_alignment = 1

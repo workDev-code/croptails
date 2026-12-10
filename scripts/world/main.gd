@@ -1,7 +1,7 @@
 ## Connects the main world's player controls to its reusable farm.
 extends Node2D
 
-## Temporary starter crop until the inventory supplies the selected seed.
+## Crop planted when no seed is chosen in the tools panel.
 @export var starter_crop_id: StringName = &"wheat"
 
 @onready var _farm: Farm = $Farm
@@ -33,4 +33,7 @@ func _on_interaction_unhandled() -> void:
 		if result.ok:
 			print("[FARM] Harvested %d x %s" % [result.amount, result.item_id])
 	elif plot.state == CropPlot.State.TILLED:
-		_farm.plant(plot, starter_crop_id)
+		var crop_id := _tools_panel.selected_seed()
+		if crop_id == &"":
+			crop_id = starter_crop_id
+		_farm.plant(plot, crop_id)
