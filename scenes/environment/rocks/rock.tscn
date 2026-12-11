@@ -1,0 +1,47 @@
+[gd_scene format=3 uid="uid://cmh6kv8pijojt"]
+
+[ext_resource type="Script" uid="uid://cj3i8k14sj8ii" path="res://scripts/environment/rocks/rock.gd" id="2_rock"]
+[ext_resource type="Script" uid="uid://dbnim3f8xnmpj" path="res://scripts/components/choppable.gd" id="3_choppable"]
+[ext_resource type="Script" uid="uid://dik6njlghymfn" path="res://scripts/environment/trees/tree_drop.gd" id="4_drop"]
+[ext_resource type="Resource" uid="uid://brv142sek0dkd" path="res://resources/items/stone.tres" id="5_stone"]
+
+[sub_resource type="CompressedTexture2D" id="CompressedTexture2D_elvof"]
+load_path = "res://.godot/imported/basic_grass_biom_things.png-a28e87a0519dfe28afa1258bab38d57a.ctex"
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_rock"]
+atlas = SubResource("CompressedTexture2D_elvof")
+region = Rect2(128, 16, 16, 13)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_rock"]
+size = Vector2(12, 10)
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_choppable"]
+radius = 1.0
+
+[node name="Rock" type="StaticBody2D" unique_id=966537895]
+collision_mask = 0
+script = ExtResource("2_rock")
+
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=2077677412]
+texture = SubResource("AtlasTexture_rock")
+
+[node name="RockCollision" type="CollisionShape2D" parent="." unique_id=866661050]
+position = Vector2(0, 3)
+shape = SubResource("RectangleShape2D_rock")
+
+[node name="Choppable" type="Area2D" parent="." unique_id=100583469]
+position = Vector2(0, 4)
+collision_layer = 8
+collision_mask = 0
+monitoring = false
+script = ExtResource("3_choppable")
+accepted_tool = 1
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Choppable" unique_id=1998377914]
+shape = SubResource("CircleShape2D_choppable")
+
+[node name="RockDrop" type="Node" parent="." unique_id=5739754]
+script = ExtResource("4_drop")
+item = ExtResource("5_stone")
+
+[connection signal="broken" from="." to="RockDrop" method="_on_tree_chopped"]
