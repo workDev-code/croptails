@@ -30,8 +30,8 @@ anchors_preset = 2
 anchor_top = 1.0
 anchor_bottom = 1.0
 offset_left = 8.0
-offset_top = -44.0
-offset_right = 170.0
+offset_top = -52.0
+offset_right = 175.0
 offset_bottom = -8.0
 grow_vertical = 0
 theme = ExtResource("1_cxwb3")
@@ -54,6 +54,15 @@ theme_type_variation = &"ToolSlot"
 icon = SubResource("AtlasTexture_axe")
 icon_alignment = 1
 
+[node name="Key" type="Label" parent="MarginContainer/HBoxContainer/Axe" unique_id=985235325]
+layout_mode = 0
+offset_left = 1.0
+offset_top = -1.0
+offset_right = 9.0
+offset_bottom = 7.0
+theme_type_variation = &"SlotLabel"
+text = "1"
+
 [node name="Hoe" type="Button" parent="MarginContainer/HBoxContainer" unique_id=1918169618]
 custom_minimum_size = Vector2(28, 28)
 layout_mode = 2
@@ -62,6 +71,15 @@ focus_mode = 0
 theme_type_variation = &"ToolSlot"
 icon = SubResource("AtlasTexture_hoe")
 icon_alignment = 1
+
+[node name="Key" type="Label" parent="MarginContainer/HBoxContainer/Hoe" unique_id=1932110640]
+layout_mode = 0
+offset_left = 1.0
+offset_top = -1.0
+offset_right = 9.0
+offset_bottom = 7.0
+theme_type_variation = &"SlotLabel"
+text = "2"
 
 [node name="WaterCan" type="Button" parent="MarginContainer/HBoxContainer" unique_id=1969221775]
 custom_minimum_size = Vector2(28, 28)
@@ -72,8 +90,20 @@ theme_type_variation = &"ToolSlot"
 icon = SubResource("AtlasTexture_watering_can")
 icon_alignment = 1
 
+[node name="Key" type="Label" parent="MarginContainer/HBoxContainer/WaterCan" unique_id=539617340]
+layout_mode = 0
+offset_left = 1.0
+offset_top = -1.0
+offset_right = 9.0
+offset_bottom = 7.0
+theme_type_variation = &"SlotLabel"
+text = "3"
+
 [node name="Divider" type="VSeparator" parent="MarginContainer/HBoxContainer" unique_id=2100000001]
+custom_minimum_size = Vector2(1, 20)
 layout_mode = 2
+size_flags_vertical = 4
+theme_type_variation = &"SlotDivider"
 
 [node name="WheatSeed" type="Button" parent="MarginContainer/HBoxContainer" unique_id=2100000002]
 custom_minimum_size = Vector2(28, 28)
@@ -84,6 +114,16 @@ theme_type_variation = &"SeedSlot"
 icon = SubResource("AtlasTexture_wheat_seed")
 icon_alignment = 1
 
+[node name="Count" type="Label" parent="MarginContainer/HBoxContainer/WheatSeed" unique_id=1443153128]
+visible = false
+layout_mode = 0
+offset_left = 12.0
+offset_top = 17.0
+offset_right = 27.0
+offset_bottom = 27.0
+theme_type_variation = &"SlotLabel"
+horizontal_alignment = 2
+
 [node name="EggplantSeed" type="Button" parent="MarginContainer/HBoxContainer" unique_id=2100000003]
 custom_minimum_size = Vector2(28, 28)
 layout_mode = 2
@@ -92,3 +132,13 @@ focus_mode = 0
 theme_type_variation = &"SeedSlot"
 icon = SubResource("AtlasTexture_eggplant_seed")
 icon_alignment = 1
+
+[node name="Count" type="Label" parent="MarginContainer/HBoxContainer/EggplantSeed" unique_id=394101196]
+visible = false
+layout_mode = 0
+offset_left = 12.0
+offset_top = 17.0
+offset_right = 27.0
+offset_bottom = 27.0
+theme_type_variation = &"SlotLabel"
+horizontal_alignment = 2

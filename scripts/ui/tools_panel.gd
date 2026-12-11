@@ -117,6 +117,19 @@ func _set_selected_look(button: Button, group: StringName, is_selected: bool) ->
 	button.theme_type_variation = StringName(String(group) + "Selected") if is_selected else group
 
 
+## Shows how many seeds of `crop_id` the player holds. The count label is hidden
+## until a count is set, so the panel never shows a made-up number.
+func set_seed_count(crop_id: StringName, count: int) -> void:
+	var seed_button: Button = _seed_buttons.get(crop_id)
+	if seed_button == null:
+		return
+	var label := seed_button.get_node_or_null("Count") as Label
+	if label == null:
+		return
+	label.text = "x%d" % count
+	label.visible = true
+
+
 func _on_seed_pressed(crop_id: StringName) -> void:
 	select_seed(crop_id)
 

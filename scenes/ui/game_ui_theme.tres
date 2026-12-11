@@ -19,7 +19,7 @@ texture_margin_right = 4.0
 texture_margin_bottom = 4.0
 axis_stretch_horizontal = 1
 axis_stretch_vertical = 1
-region_rect = Rect2(0, 0, 30, 30)
+region_rect = Rect2(7, 7, 16, 16)
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_slot_disabled"]
 bg_color = Color(0.1804, 0.1961, 0.2, 1)
@@ -67,14 +67,17 @@ border_width_right = 1
 border_width_bottom = 1
 border_color = Color(0.7843, 0.6627, 0.2902, 1)
 
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_divider"]
+bg_color = Color(0.3412, 0.3686, 0.3608, 1)
+
 [resource]
 DarkWoodPanel/base_type = &"PanelContainer"
 DarkWoodPanel/styles/panel = SubResource("StyleBoxTexture_panel")
 HBoxContainer/constants/separation = 2
-MarginContainer/constants/margin_bottom = 2
-MarginContainer/constants/margin_left = 2
-MarginContainer/constants/margin_right = 2
-MarginContainer/constants/margin_top = 2
+MarginContainer/constants/margin_bottom = 8
+MarginContainer/constants/margin_left = 8
+MarginContainer/constants/margin_right = 8
+MarginContainer/constants/margin_top = 8
 SeedSlot/base_type = &"Button"
 SeedSlot/colors/font_color = Color(0.9529, 0.898, 0.7608, 1)
 SeedSlot/colors/font_outline_color = Color(0.2784, 0.2902, 0.2941, 1)
@@ -95,6 +98,15 @@ SeedSlotSelected/styles/focus = SubResource("StyleBoxEmpty_focus")
 SeedSlotSelected/styles/hover = SubResource("StyleBoxFlat_selected")
 SeedSlotSelected/styles/normal = SubResource("StyleBoxFlat_selected")
 SeedSlotSelected/styles/pressed = SubResource("StyleBoxFlat_selected")
+SlotDivider/base_type = &"VSeparator"
+SlotDivider/constants/separation = 1
+SlotDivider/styles/separator = SubResource("StyleBoxFlat_divider")
+SlotLabel/base_type = &"Label"
+SlotLabel/colors/font_color = Color(0.9529, 0.898, 0.7608, 1)
+SlotLabel/colors/font_outline_color = Color(0.2784, 0.2902, 0.2941, 1)
+SlotLabel/constants/outline_size = 2
+SlotLabel/font_sizes/font_size = 8
+SlotLabel/fonts/font = ExtResource("2_font")
 ToolSlot/base_type = &"Button"
 ToolSlot/colors/font_color = Color(0.9529, 0.898, 0.7608, 1)
 ToolSlot/colors/font_outline_color = Color(0.2784, 0.2902, 0.2941, 1)

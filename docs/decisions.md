@@ -243,15 +243,17 @@ two documented ones, files on disk match the catalog).
 
 ---
 
-## D9. Tools panel look: one theme, shared palette, fixed 162x36 size
+## D9. Tools panel look: one theme, shared palette, fixed 167x44 size
 
-**Status: done.** `resources/ui/tools_panel.tscn`, `scenes/ui/game_ui_theme.tres`,
-`scripts/ui/tools_panel.gd`; covered by `tests/test_tools_panel.gd` (29 assertions).
+**Status: done (v2).** `resources/ui/tools_panel.tscn`, `scenes/ui/game_ui_theme.tres`,
+`scripts/ui/tools_panel.gd`; covered by `tests/test_tools_panel.gd` (40 assertions).
+v2 adds key labels, a seed count label, a themed divider and an 8 px margin. The
+earlier 162x36 size was replaced because 8 px margins on the 151 px content need 167x44.
 
 **Decision.** Every colour, border, font and spacing value lives in
 `game_ui_theme.tres`. Tool slots and seed slots use the same palette and the same
 yellow selected border (`ToolSlotSelected` / `SeedSlotSelected`). The panel is
-exactly 162x36, the size `main.tscn` gives it.
+exactly 167x44, the size its content needs with 8 px margins.
 
 **Why the size is fixed by the content, not by the scene.** The first version
 reached 184x48 because the HBox minimum (164) plus container margin plus the

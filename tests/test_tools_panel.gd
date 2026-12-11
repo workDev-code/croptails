@@ -24,6 +24,9 @@ func run_suite() -> void:
 	await _case("pressing a seed button selects that crop", _seed_press_selects)
 	await _case("main plants the selected seed", _main_plants_selected_seed)
 	await _case("main scene wires the panel to the player", _main_wires_panel)
+	await _case("key labels 1/2/3 on tool slots", _key_labels)
+	await _case("seed count hidden until set, then shown", _seed_count)
+	await _case("margin container uses 8px from the theme", _margin_is_8)
 
 
 func _case(title: String, body: Callable) -> void:
@@ -142,3 +145,29 @@ func _main_plants_selected_seed() -> void:
 	panel.get_seed_button(&"eggplant").pressed.emit()
 	await frames(1)
 	check("main: eggplant seed chosen", panel.selected_seed(), &"eggplant")
+
+
+func _key_labels() -> void:
+	await _spawn_panel()
+	for tool in [PlayerConstants.Tool.CHOPPING, PlayerConstants.Tool.TILLING, PlayerConstants.Tool.WATERING]:
+		var label := _panel.get_button(tool).get_node_or_null("Key") as Label
+		check_true("key label on tool %d" % tool, label != null)
+	check("axe key text", (_panel.get_button(PlayerConstants.Tool.CHOPPING).get_node("Key") as Label).text, "1")
+
+
+func _seed_count() -> void:
+	await _spawn_panel()
+	var label := _panel.get_seed_button(&"wheat").get_node("Count") as Label
+	check_true("count hidden at start", not label.visible)
+	_panel.set_seed_count(&"wheat", 12)
+	check_true("count shown after set", label.visible)
+	check("count text", label.text, "x12")
+
+
+func _margin_is_8() -> void:
+	await _spawn_panel()
+	var margin := _panel.get_node("MarginContainer") as MarginContainer
+	check("margin left", margin.get_theme_constant("margin_left"), 8)
+	check("margin right", margin.get_theme_constant("margin_right"), 8)
+	check("margin top", margin.get_theme_constant("margin_top"), 8)
+	check("margin bottom", margin.get_theme_constant("margin_bottom"), 8)
