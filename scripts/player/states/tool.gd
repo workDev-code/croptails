@@ -80,8 +80,13 @@ func _apply_locked_effect(player: Player) -> void:
 	match locked_tool:
 		PlayerConstants.Tool.CHOPPING:
 			if player.tool_hitbox != null:
-				player.tool_hitbox.perform_attack(Vector2(direction), 1)
-		PlayerConstants.Tool.TILLING, PlayerConstants.Tool.WATERING:
+				player.tool_hitbox.perform_attack(Vector2(direction), 1, locked_tool)
+		PlayerConstants.Tool.TILLING:
+			# The hoe also breaks rocks; the hitbox only reaches receivers that accept it.
+			if player.tool_hitbox != null:
+				player.tool_hitbox.perform_attack(Vector2(direction), 1, locked_tool)
+			player.farming_tool_used.emit(locked_tool, direction)
+		PlayerConstants.Tool.WATERING:
 			player.farming_tool_used.emit(locked_tool, direction)
 
 

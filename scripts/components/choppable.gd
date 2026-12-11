@@ -1,8 +1,12 @@
-## Receives an axe hit and lets the owner decide what damage does.
+## Receives a tool hit and lets the owner decide what damage does.
+## `accepted_tool` decides which tool may hit it: trees take the axe, rocks take the hoe.
 class_name Choppable
 extends Area2D
 
 signal chopped(damage: int)
+
+## Only hits from this tool reach this receiver. Other tools pass over it.
+@export var accepted_tool: PlayerConstants.Tool = PlayerConstants.Tool.CHOPPING
 
 var _enabled := true
 

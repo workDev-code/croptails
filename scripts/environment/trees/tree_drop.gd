@@ -7,7 +7,7 @@ const PICKUP := preload("res://scenes/objects/collectable.tscn")
 @export_range(1, 999, 1, "or_greater") var amount := 1
 
 
-func _on_tree_chopped(tree: BaseTree) -> void:
+func _on_tree_chopped(tree: Node2D) -> void:
 	# Defer adding the pickup Area2D in case damage came from a physics callback.
 	_spawn.call_deferred(tree.get_parent(), tree.get_trunk_position())
 

@@ -5,7 +5,8 @@ extends Area2D
 @onready var _hit_shape: CollisionShape2D = $CollisionShape2D
 
 
-func perform_attack(direction: Vector2, damage: int) -> void:
+func perform_attack(direction: Vector2, damage: int,
+		tool: PlayerConstants.Tool = PlayerConstants.Tool.CHOPPING) -> void:
 	if direction == Vector2.ZERO or damage <= 0 or _hit_shape.disabled or _hit_shape.shape == null:
 		return
 
@@ -30,7 +31,7 @@ func perform_attack(direction: Vector2, damage: int) -> void:
 	var closest_distance := INF
 	for hit in hits:
 		var target := hit["collider"] as Choppable
-		if target == null or not target.is_choppable():
+		if target == null or not target.is_choppable() or target.accepted_tool != tool:
 			continue
 		var offset := target.global_position - global_position
 		# A receiver whose shape extends behind us must still be anchored in front.
