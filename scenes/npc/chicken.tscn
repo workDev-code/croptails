@@ -1,0 +1,77 @@
+[gd_scene format=3 uid="uid://b1fwcafcw3nf1"]
+
+[ext_resource type="Texture2D" uid="uid://b45vx7itt3dyf" path="res://assets/game/characters/free_chicken_sprites.png" id="1_sheet"]
+[ext_resource type="Script" uid="uid://fo1o7v6ffq4" path="res://scripts/npc/chicken.gd" id="2_chicken"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_idle_a"]
+atlas = ExtResource("1_sheet")
+region = Rect2(0, 0, 16, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_idle_b"]
+atlas = ExtResource("1_sheet")
+region = Rect2(16, 0, 16, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_walk_a"]
+atlas = ExtResource("1_sheet")
+region = Rect2(0, 16, 16, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_walk_b"]
+atlas = ExtResource("1_sheet")
+region = Rect2(16, 16, 16, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_walk_c"]
+atlas = ExtResource("1_sheet")
+region = Rect2(32, 16, 16, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_walk_d"]
+atlas = ExtResource("1_sheet")
+region = Rect2(48, 16, 16, 16)
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_chicken"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_idle_a")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_idle_b")
+}],
+"loop": true,
+"name": &"idle",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_walk_a")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_walk_b")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_walk_c")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_walk_d")
+}],
+"loop": true,
+"name": &"walk",
+"speed": 5.0
+}]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_body"]
+radius = 4.0
+
+[node name="Chicken" type="CharacterBody2D" unique_id=1904564756]
+position = Vector2(22, 19)
+collision_layer = 4
+script = ExtResource("2_chicken")
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=1827620529]
+sprite_frames = SubResource("SpriteFrames_chicken")
+animation = &"walk"
+autoplay = "idle"
+frame_progress = 0.15577321
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1332485746]
+position = Vector2(0, 4)
+shape = SubResource("CircleShape2D_body")

@@ -4,6 +4,7 @@
 [ext_resource type="PackedScene" uid="uid://clo8x3sfatevm" path="res://scenes/player/player.tscn" id="2_player"]
 [ext_resource type="PackedScene" uid="uid://cs2a3hk7nu825" path="res://scenes/environment/trees/tree.tscn" id="3_tree"]
 [ext_resource type="PackedScene" uid="uid://chg77do2ce6i2" path="res://scenes/farm/farm.tscn" id="4_farm"]
+[ext_resource type="PackedScene" path="res://scenes/npc/chicken.tscn" id="7_chicken"]
 [ext_resource type="Script" uid="uid://bk3gp3iy540yf" path="res://scripts/world/main.gd" id="5_main"]
 [ext_resource type="PackedScene" uid="uid://cmcu2dhlreaay" path="res://resources/ui/tools_panel.tscn" id="6_tools"]
 
@@ -49,6 +50,9 @@ position = Vector2(140, 202)
 
 [node name="Tree3" parent="." unique_id=1640337179 instance=ExtResource("3_tree")]
 position = Vector2(380, 254)
+
+[node name="Chicken" parent="." instance=ExtResource("7_chicken")]
+position = Vector2(236, 236)
 
 [node name="HUD" type="CanvasLayer" parent="." unique_id=500000001]
 
