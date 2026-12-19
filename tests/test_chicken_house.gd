@@ -61,7 +61,14 @@ func _structure() -> void:
 	check_true("wall layer exists and has cells", wall_layer != null and wall_layer.get_used_cells().size() > 0)
 	check_true("door exists", _door() != null)
 	check_true("chicken area exists", _area() != null)
-	check("floor has 35 cells", floor_layer.get_used_cells().size(), 35)
+	# The floor may extend under the walls, so do not hardcode a cell count:
+	# every interior cell (inside the wall ring) must be floored.
+	var missing_floor := 0
+	for y in range(1, 6):
+		for x in range(1, 8):
+			if floor_layer.get_cell_source_id(Vector2i(x, y)) == -1:
+				missing_floor += 1
+	check("every interior cell has a floor tile", missing_floor, 0)
 	# The door's cell must be empty on the Wall layer, otherwise opening the door
 	# still leaves a solid wall tile in the way.
 	var door_cell := wall_layer.local_to_map(_door().position)

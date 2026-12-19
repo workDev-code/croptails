@@ -24,9 +24,17 @@ const FACING_DEADZONE := 0.1
 ## Each chicken gets its own speed, drawn once when it is created, in pixels per
 ## second. The player walks at 90, so these look like a stroll.
 const SPEED_RANGE := Vector2(14.0, 26.0)
-## Random durations, as (min, max) seconds.
-const PAUSE_DURATION := Vector2(1.0, 3.0)
+## Bounds for a chicken's own pause window, in seconds. Each chicken picks its
+## own window once at creation so the flock does not breathe in lockstep.
+const PAUSE_RANGE := Vector2(0.8, 3.5)
+## Random walk duration, as (min, max) seconds.
 const MOVE_DURATION := Vector2(0.5, 1.5)
+## Simple anti-stacking: when picking a direction, try this many random ones and
+## reject any that would bring the chicken within CROWD_RADIUS of a neighbour
+## that is currently further away.
+const CROWD_RADIUS := 12.0
+const CROWD_LOOKAHEAD := 12.0
+const DIRECTION_TRIES := 6
 
 var facing: Facing = Facing.DOWN
 var mode: Mode = Mode.PAUSE
@@ -34,6 +42,8 @@ var mode: Mode = Mode.PAUSE
 var time_left: float = 0.0
 ## This chicken's own walking speed. Fixed for its whole life.
 var speed: float = 0.0
+## This chicken's own pause window (min, max seconds), fixed for its whole life.
+var pause_duration := Vector2(1.0, 3.0)
 var rng := RandomNumberGenerator.new()
 ## The ChickenArea this chicken belongs to, or null (then it wanders unleashed).
 var area: ChickenArea = null
@@ -47,6 +57,7 @@ func _ready() -> void:
 	add_to_group("chicken")
 	rng.randomize()
 	speed = rng.randf_range(SPEED_RANGE.x, SPEED_RANGE.y)
+	pause_duration = _roll_pause_duration()
 	area = get_parent() as ChickenArea
 	if area == null:
 		push_warning("Chicken '%s' is not under a ChickenArea; it will wander unleashed." % name)
@@ -58,7 +69,7 @@ func _physics_process(delta: float) -> void:
 	match mode:
 		Mode.PAUSE:
 			if time_left <= 0.0:
-				start_moving(random_direction())
+				start_moving(pick_direction())
 		Mode.MOVE:
 			move_and_slide()
 			enforce_hard_leash()
@@ -102,7 +113,7 @@ func enforce_hard_leash() -> void:
 func start_pausing() -> void:
 	mode = Mode.PAUSE
 	velocity = Vector2.ZERO
-	time_left = rng.randf_range(PAUSE_DURATION.x, PAUSE_DURATION.y)
+	time_left = rng.randf_range(pause_duration.x, pause_duration.y)
 	play_animation(IDLE)
 
 
@@ -122,8 +133,47 @@ func start_moving(direction: Vector2) -> void:
 	play_animation(WALK)
 
 
+func _roll_pause_duration() -> Vector2:
+	var centre := rng.randf_range(PAUSE_RANGE.x + 0.5, PAUSE_RANGE.y - 0.5)
+	var half := rng.randf_range(0.2, 0.8)
+	return Vector2(maxf(PAUSE_RANGE.x, centre - half), minf(PAUSE_RANGE.y, centre + half))
+
+
 func random_direction() -> Vector2:
 	return Vector2.RIGHT.rotated(rng.randf() * TAU)
+
+
+## Random direction with simple rejection: tries a few random directions and
+## skips any that would crowd a neighbour or leave the area. Falls back to the
+## last candidate, so the chicken always moves ("hạn chế", not "không bao giờ").
+func pick_direction() -> Vector2:
+	var candidate := random_direction()
+	for i in DIRECTION_TRIES:
+		candidate = random_direction()
+		if not would_crowd(candidate) and not would_leave_area(candidate):
+			return candidate
+	return candidate
+
+
+## True when walking the whole possible move in `direction` would newly bring
+## this chicken within CROWD_RADIUS of another chicken in the same area.
+## Samples along the straight path, not a force field: simple rejection only.
+func would_crowd(direction: Vector2) -> bool:
+	var parent := get_parent()
+	if parent == null:
+		return false
+	var step := direction.normalized() * CROWD_LOOKAHEAD
+	var steps := maxi(1, int(ceil(speed * MOVE_DURATION.y / CROWD_LOOKAHEAD)))
+	for sibling in parent.get_children():
+		if sibling == self or not (sibling is Chicken):
+			continue
+		var other := sibling as Chicken
+		if position.distance_to(other.position) < CROWD_RADIUS:
+			continue  # already close; this move is not what caused it
+		for k in range(1, steps + 1):
+			if (position + step * k).distance_to(other.position) < CROWD_RADIUS:
+				return true
+	return false
 
 
 ## Sets facing from a movement vector. Keeps the previous facing for near-zero input.

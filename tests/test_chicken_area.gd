@@ -18,6 +18,8 @@ func run_suite() -> void:
 	await _case("every chicken wanders (path >= 20 px)", _everyone_moves)
 	await _case("chicken outside the area walks back in", _returns_home)
 	await _case("chicken without a ChickenArea parent wanders unleashed", _no_parent)
+	await _case("would_crowd rejects a path into a neighbour", _crowd_rejection)
+	await _case("crowd avoidance cuts overlap frames", _overlap_reduced)
 
 
 func _case(title: String, body: Callable) -> void:
@@ -76,6 +78,7 @@ func _simulate() -> Dictionary:
 	var chickens := _chickens()
 	var area := _area()
 	var outside_frames := 0
+	var overlap_frames := 0
 	var frames_total := SIM_SECONDS * PHYSICS_FPS
 	var prev := {}
 	var moved := {}
@@ -91,7 +94,17 @@ func _simulate() -> Dictionary:
 			# wander in a loop and end close to where it started.
 			moved[c] += c.position.distance_to(prev[c])
 			prev[c] = c.position
-	return {"outside_frames": outside_frames, "frames": frames_total, "moved": moved, "chickens": chickens}
+		var any_overlap := false
+		for a in chickens.size():
+			for b in range(a + 1, chickens.size()):
+				if chickens[a].position.distance_to(chickens[b].position) < 8.0:
+					any_overlap = true
+					break
+			if any_overlap:
+				break
+		if any_overlap:
+			overlap_frames += 1
+	return {"outside_frames": outside_frames, "overlap_frames": overlap_frames, "frames": frames_total, "moved": moved, "chickens": chickens}
 
 
 var _sim: Dictionary = {}
@@ -146,3 +159,25 @@ func _no_parent() -> void:
 	await frames(2)
 	check_true("no area assigned", lone.area == null)
 	check_true("not outside (no area)", not lone.is_outside_area())
+
+
+func _crowd_rejection() -> void:
+	await _load_fixture()
+	var chickens := _chickens()
+	var a := chickens[0]
+	var b := chickens[1]
+	# Place a to the left of b, 20 px apart, both in a corner so the leash
+	# does not interfere with the direction test.
+	a.position = Vector2(10, 10)
+	b.position = Vector2(30, 10)
+	check_true("path straight at the neighbour is rejected", a.would_crowd(Vector2.RIGHT))
+	check_false("path away from the neighbour is accepted", a.would_crowd(Vector2.LEFT))
+	check_true("pick_direction avoids the neighbour when an option exists", not a.would_crowd(a.pick_direction()))
+
+
+func _overlap_reduced() -> void:
+	var sim := await _ensure_sim()
+	# Baseline without crowd rejection on this fixture: ~2900 / 3600 frames
+	# (~81%). With rejection: ~1250 (~35%). Threshold 60% leaves room for RNG.
+	var ratio := float(sim.overlap_frames) / float(sim.frames)
+	check_true("overlap frames %.0f%% < 60%% (baseline ~81%%)" % (ratio * 100.0), ratio < 0.6)

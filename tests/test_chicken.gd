@@ -32,6 +32,7 @@ func run_suite() -> void:
 	await _case("blocked by a wall", _blocked_by_wall)
 	await _case("each chicken has its own speed in range", _own_speed)
 	await _case("speed stays the same across moves", _speed_stable)
+	await _case("pause durations are inside bounds and match pause_duration", _pause_window)
 
 
 func _case(title: String, body: Callable) -> void:
@@ -276,3 +277,18 @@ func _speed_stable() -> void:
 		chicken.start_moving(Vector2.RIGHT)
 	check("speed is unchanged after 20 moves", chicken.speed, before)
 	check("moves use that speed", chicken.velocity.length(), before)
+
+
+func _pause_window() -> void:
+	var chicken := await spawn_scene(CHICKEN_SCENE) as Chicken
+	var ok := true
+	var seen := {}
+	for i in 12:
+		chicken.start_pausing()
+		check_true("pause_duration min < max", chicken.pause_duration.x < chicken.pause_duration.y)
+		check_true("pause window inside PAUSE_RANGE", chicken.pause_duration.x >= Chicken.PAUSE_RANGE.x and chicken.pause_duration.y <= Chicken.PAUSE_RANGE.y)
+		if chicken.time_left < chicken.pause_duration.x or chicken.time_left > chicken.pause_duration.y:
+			ok = false
+		seen[snappedf(chicken.pause_duration.x, 0.001)] = true
+	check_true("time_left lies inside this chicken's window", ok)
+	check_true("a chicken picks its window once (stable across pauses)", seen.size() == 1)
