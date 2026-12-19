@@ -202,10 +202,17 @@ func _tree_blocks() -> void:
 	# Keep the move alive long enough to reach the tree, so the stop must come
 	# from the collision, not the timer.
 	chicken.time_left = 10.0
-	await frames(180)
-	check_true("chicken stays left of the tree", chicken.global_position.x < tree.global_position.x - 4.0)
-	check_true("it actually reached the tree (not timed out)", chicken.global_position.x > tree.global_position.x - 20.0)
-	check_true("the move ended on contact", chicken.mode == Chicken.Mode.PAUSE)
+	# Watch for the first frame it pauses. Checking a fixed frame is wrong: the
+	# next PAUSE can end and start another MOVE before the check runs.
+	var paused_at_x := INF
+	for i in 180:
+		await physics_frame
+		if chicken.mode == Chicken.Mode.PAUSE:
+			paused_at_x = chicken.global_position.x
+			break
+	check_true("paused on contact (did not time out)", paused_at_x < INF)
+	check_true("stopped left of the tree", paused_at_x < tree.global_position.x - 4.0)
+	check_true("reached the tree, not stopped early", paused_at_x > tree.global_position.x - 20.0)
 
 
 func _flock() -> Array[Node]:

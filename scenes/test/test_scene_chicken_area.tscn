@@ -1,0 +1,46 @@
+[gd_scene format=3 uid="uid://cba22pxeo1qtn"]
+
+[ext_resource type="PackedScene" uid="uid://b1fwcafcw3nf1" path="res://scenes/npc/chicken.tscn" id="1_chicken"]
+[ext_resource type="Script" uid="uid://od4luam74bqu" path="res://scripts/npc/chicken_area.gd" id="2_area"]
+
+[node name="TestSceneChickenArea" type="Node2D" unique_id=1374541012]
+
+[node name="ChickenArea" type="Node2D" parent="." unique_id=102360215]
+script = ExtResource("2_area")
+bounds = Rect2(20, 40, 120, 90)
+
+[node name="Chicken" parent="ChickenArea" unique_id=1205677855 instance=ExtResource("1_chicken")]
+position = Vector2(31, 52)
+
+[node name="Chicken2" parent="ChickenArea" unique_id=417142506 instance=ExtResource("1_chicken")]
+position = Vector2(58, 47)
+
+[node name="Chicken3" parent="ChickenArea" unique_id=2102264446 instance=ExtResource("1_chicken")]
+position = Vector2(90, 60)
+
+[node name="Chicken4" parent="ChickenArea" unique_id=628296745 instance=ExtResource("1_chicken")]
+position = Vector2(121, 49)
+
+[node name="Chicken5" parent="ChickenArea" unique_id=1550014490 instance=ExtResource("1_chicken")]
+position = Vector2(44, 81)
+
+[node name="Chicken6" parent="ChickenArea" unique_id=400351718 instance=ExtResource("1_chicken")]
+position = Vector2(72, 92)
+
+[node name="Chicken7" parent="ChickenArea" unique_id=1481682847 instance=ExtResource("1_chicken")]
+position = Vector2(103, 78)
+
+[node name="Chicken8" parent="ChickenArea" unique_id=1613468548 instance=ExtResource("1_chicken")]
+position = Vector2(133, 88)
+
+[node name="Chicken9" parent="ChickenArea" unique_id=357995774 instance=ExtResource("1_chicken")]
+position = Vector2(38, 117)
+
+[node name="Chicken10" parent="ChickenArea" unique_id=1178540510 instance=ExtResource("1_chicken")]
+position = Vector2(66, 124)
+
+[node name="Chicken11" parent="ChickenArea" unique_id=216484558 instance=ExtResource("1_chicken")]
+position = Vector2(97, 111)
+
+[node name="Chicken12" parent="ChickenArea" unique_id=661198709 instance=ExtResource("1_chicken")]
+position = Vector2(126, 121)
