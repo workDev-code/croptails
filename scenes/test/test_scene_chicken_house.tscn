@@ -2,36 +2,15 @@
 
 [ext_resource type="PackedScene" uid="uid://doomo65csffa5" path="res://scenes/objects/chicken_house.tscn" id="1_house"]
 [ext_resource type="PackedScene" uid="uid://clo8x3sfatevm" path="res://scenes/player/player.tscn" id="2_player"]
-[ext_resource type="PackedScene" uid="uid://b1fwcafcw3nf1" path="res://scenes/npc/chicken.tscn" id="3_chicken"]
-[ext_resource type="Script" uid="uid://od4luam74bqu" path="res://scripts/npc/chicken_area.gd" id="4_area"]
+[ext_resource type="PackedScene" path="res://scenes/npc/chicken_flock.tscn" id="3_flock"]
 
 [node name="TestSceneChickenHouse" type="Node2D" unique_id=214670423]
 
 [node name="ChickenHouse" parent="." unique_id=364160456 instance=ExtResource("1_house")]
 position = Vector2(80, 30)
 
-[node name="ChickenArea" type="Node2D" parent="." unique_id=82105572]
+[node name="ChickenFlock" parent="." instance=ExtResource("3_flock")]
 position = Vector2(96, 46)
-script = ExtResource("4_area")
-bounds = Rect2(0, 0, 112, 80)
-
-[node name="Chicken" parent="ChickenArea" unique_id=1053251398 instance=ExtResource("3_chicken")]
-position = Vector2(20, 20)
-
-[node name="Chicken2" parent="ChickenArea" unique_id=634703959 instance=ExtResource("3_chicken")]
-position = Vector2(44, 14)
-
-[node name="Chicken3" parent="ChickenArea" unique_id=1929680602 instance=ExtResource("3_chicken")]
-position = Vector2(68, 32)
-
-[node name="Chicken4" parent="ChickenArea" unique_id=355640195 instance=ExtResource("3_chicken")]
-position = Vector2(94, 24)
-
-[node name="Chicken5" parent="ChickenArea" unique_id=2002926130 instance=ExtResource("3_chicken")]
-position = Vector2(32, 54)
-
-[node name="Chicken6" parent="ChickenArea" unique_id=1835248247 instance=ExtResource("3_chicken")]
-position = Vector2(80, 60)
 
 [node name="Player" parent="." unique_id=1200937662 instance=ExtResource("2_player")]
 position = Vector2(152, 170)

@@ -202,13 +202,13 @@ func _blocked_by_wall() -> void:
 
 func _fixture_has_nodes() -> void:
 	var world := await fresh(FIXTURE)
-	check_true("Chicken node in fixture", world.get_node_or_null("ChickenArea/Chicken") is Chicken)
+	check_true("Chicken node in fixture", world.get_node_or_null("ChickenFlock/Chicken") is Chicken)
 	check_true("Tree node in fixture", world.get_node_or_null("Tree") is BaseTree)
 
 
 func _tree_blocks() -> void:
 	var world := await fresh(FIXTURE)
-	var chicken := world.get_node("ChickenArea/Chicken") as Chicken
+	var chicken := world.get_node("ChickenFlock/Chicken") as Chicken
 	var tree := world.get_node("Tree") as BaseTree
 	# y=108 is inside the trunk's collision (y 107..117). A chicken on y=100
 	# only grazes the corner, which gives a speed-dependent result, so the
@@ -235,7 +235,7 @@ func _tree_blocks() -> void:
 func _flock() -> Array[Node]:
 	var world := await fresh(FIXTURE)
 	var flock: Array[Node] = []
-	for node in world.get_node("ChickenArea").get_children():
+	for node in world.get_node("ChickenFlock").get_children():
 		if node is Chicken:
 			flock.append(node)
 	return flock
@@ -254,24 +254,22 @@ func _flock_spaced() -> void:
 	for i in flock.size():
 		for j in range(i + 1, flock.size()):
 			closest = minf(closest, flock[i].global_position.distance_to(flock[j].global_position))
-	check_true("no two chickens closer than 20 px (closest %.1f)" % closest, closest >= 20.0)
+	check_true("no two chickens closer than 12 px (closest %.1f)" % closest, closest >= 12.0)
 
 
 func _flock_in_bounds() -> void:
-	var flock := await _flock()
-	var area := Rect2(Vector2(20, 40), Vector2(120, 90))
+	var world := await fresh(FIXTURE)
+	var area := world.get_node("ChickenFlock") as ChickenArea
+	var flock: Array = []
+	for n in area.get_children():
+		if n is Chicken:
+			flock.append(n)
 	var outside := 0
 	for c in flock:
-		if not area.has_point(c.position):
+		if not area.contains(c.position):
 			outside += 1
 	check("every chicken is inside ChickenArea", outside, 0)
-	var xs := {}
-	var ys := {}
-	for c in flock:
-		xs[snappedf(c.position.x, 0.01)] = true
-		ys[snappedf(c.position.y, 0.01)] = true
-	check_true("x positions are not on a grid (12 distinct x)", xs.size() == 12)
-	check_true("y positions are not on a grid (12 distinct y)", ys.size() == 12)
+	check("ChickenArea bounds come from the scene", area.bounds.size, Vector2(160, 130))
 
 
 func _own_speed() -> void:

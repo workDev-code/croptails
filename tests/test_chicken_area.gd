@@ -31,7 +31,7 @@ func _case(title: String, body: Callable) -> void:
 
 
 func _area() -> ChickenArea:
-	return _world_root.get_node("ChickenArea") as ChickenArea
+	return _world_root.get_node("ChickenFlock") as ChickenArea
 
 
 var _world_root: Node
@@ -44,7 +44,7 @@ func _load_fixture() -> Node:
 
 func _chickens() -> Array[Chicken]:
 	var out: Array[Chicken] = []
-	for c in _world_root.get_node("ChickenArea").get_children():
+	for c in _world_root.get_node("ChickenFlock").get_children():
 		if c is Chicken:
 			out.append(c)
 	return out

@@ -42,7 +42,7 @@ func _door() -> Door:
 
 
 func _area() -> ChickenArea:
-	return _world.get_node("ChickenArea") as ChickenArea
+	return _world.get_node("ChickenFlock") as ChickenArea
 
 
 func _chickens() -> Array[Chicken]:
@@ -77,7 +77,7 @@ func _structure() -> void:
 
 func _flock_inside() -> void:
 	var chickens := _chickens()
-	check("6 chickens in the house", chickens.size(), 6)
+	check("12 chickens in the house (from chicken_flock.tscn)", chickens.size(), 12)
 	var outside := 0
 	for c in chickens:
 		if not _area().contains(c.position):

@@ -51,6 +51,12 @@ var grass_layer: TileMapLayer = null
 ## leaves it true; the plot never ticks growth itself either way.
 var auto_tick := true
 
+## Per-instance switches so a world scene (Main) can turn the farm's baked
+## grass off or move its dirt layer without duplicating Farm's child nodes.
+## Defaults keep a standalone farm.tscn unchanged.
+@export var grass_layer_enabled := true
+@export var dirt_layer_z_index := 1
+
 
 func _ready() -> void:
 	if Engine.is_editor_hint():
@@ -58,6 +64,10 @@ func _ready() -> void:
 
 	grass_layer = _find_layer("GrassLayer")
 	dirt_layer = _find_layer("DirtLayer")
+	if grass_layer != null:
+		grass_layer.enabled = grass_layer_enabled
+	if dirt_layer != null:
+		dirt_layer.z_index = dirt_layer_z_index
 
 	items = ItemDBScript.new()
 	items.load_default_catalog()

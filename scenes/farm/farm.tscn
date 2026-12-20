@@ -36,3 +36,20 @@ position = Vector2(216, 152)
 
 [node name="Plot5" parent="Plots" unique_id=477717395 instance=ExtResource("plot")]
 position = Vector2(232, 152)
+
+[node name="FarmBorder" type="Line2D" parent="Farm"]
+points = PackedVector2Array(192, 128, 240, 128, 240, 160, 192, 160)
+closed = true
+width = 1.0
+default_color = Color(0.2, 0.29, 0.15, 0.65)
+
+[node name="FarmSign" type="Label" parent="Farm"]
+offset_left = 150.0
+offset_top = 164.0
+offset_right = 282.0
+theme_override_colors/font_color = Color(1, 0.97, 0.83, 1)
+theme_override_colors/font_outline_color = Color(0.2, 0.29, 0.15, 1)
+theme_override_constants/outline_size = 4
+theme_override_font_sizes/font_size = 9
+text = "Farm · 2 / 3 + Space · E"
+horizontal_alignment = 1

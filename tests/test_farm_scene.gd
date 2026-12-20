@@ -270,8 +270,10 @@ func _room_uses_farm() -> void:
 	check("Farm child is the farm.tscn instance",
 		farm.scene_file_path, "res://scenes/farm/farm.tscn")
 	check("Farm child uses the Farm script", farm is FarmScript, true)
-	check("room has exactly one Farm instance",
-		room.find_children("Farm*", "", true, false).size(), 1)
+	# Match by script, not by name prefix: Farm now also owns FarmBorder and
+	# FarmSign children.
+	var farms := room.find_children("*", "", true, false).filter(func(n): return n is FarmScript)
+	check("room has exactly one Farm instance", farms.size(), 1)
 
 	# The room must borrow the farm's clock, not create its own.
 	check("room.growth is the farm clock", room.get("growth"), farm.growth)
