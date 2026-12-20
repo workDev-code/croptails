@@ -13,6 +13,9 @@
 class_name Chicken
 extends CharacterBody2D
 
+const ChickenStateScript := preload("res://scripts/npc/chicken_state.gd")
+const ChickenProductionScript := preload("res://scripts/systems/chicken_production.gd")
+
 enum Facing { DOWN, UP, LEFT, RIGHT }
 enum Mode { PAUSE, MOVE }
 
@@ -50,11 +53,27 @@ var area: ChickenArea = null
 ## How many physics steps needed the hard leash.
 var clamp_count: int = 0
 
+## Stable id used when saved content needs to find this chicken. Empty means
+## fall back to the node name until a save/placement system assigns one.
+@export var chicken_id: StringName = &""
+## Optional player-facing name. Empty means use the scene node name for now.
+@export var chicken_name: String = ""
+
+## Per-chicken identity, needs, condition and friendship. Systems read and
+## mutate this object; Chicken itself does not simulate those values yet.
+var state: ChickenStateScript = ChickenStateScript.new()
+## Per-chicken laying clock. It is attached but not ticked until a production
+## controller connects it to a nest.
+var production: ChickenProductionScript = ChickenProductionScript.new()
+
 @onready var animated_sprite: AnimatedSprite2D = $AnimatedSprite2D
 
 
 func _ready() -> void:
 	add_to_group("chicken")
+	state.chicken_id = chicken_id if chicken_id != &"" else StringName(name)
+	var trimmed_name := chicken_name.strip_edges()
+	state.display_name = trimmed_name if not trimmed_name.is_empty() else String(name)
 	rng.randomize()
 	speed = rng.randf_range(SPEED_RANGE.x, SPEED_RANGE.y)
 	pause_duration = _roll_pause_duration()

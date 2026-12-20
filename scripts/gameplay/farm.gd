@@ -1,7 +1,7 @@
-## Reusable farm scene: owns the world layers, the plots and the one growth clock.
+## Reusable farm scene: owns the soil layer, the plots and the one growth clock.
 ##
 ## Responsibilities (deliberately narrow):
-##   - resolve the scene-declared GrassLayer/DirtLayer and Plots nodes;
+##   - resolve the scene-declared DirtLayer and Plots nodes;
 ##   - build ItemDB/CropDB and the single CropGrowthSystem;
 ##   - hand the growth system and the soil painter to every CropPlot;
 ##   - tick growth and sync plots;
@@ -12,8 +12,9 @@
 ## READY machine, CropInstance keeps stage/water timers, CropGrowthSystem keeps
 ## the clock. Farm must never depend on HUD, debug UI or a Player.
 ##
-## Terrain is declared in farm.tscn: GrassLayer already carries the baked
-## tile_map_data, DirtLayer starts empty. This script never builds terrain.
+## Soil is declared in farm.tscn: DirtLayer starts empty and only paints cells
+## that are actually tilled. Natural grass belongs to Island/Grass, never to
+## Farm. This script never builds terrain.
 class_name Farm
 extends Node2D
 
@@ -24,8 +25,8 @@ const GrowthSystemScript := preload("res://scripts/systems/crop_growth_system.gd
 ## run on a fresh clone (no class cache yet) still resolves the type.
 const CropPlotScript := preload("res://scripts/objects/crop_plot.gd")
 
-## Dirt terrain id inside game_tile_set.tres terrain_set 0. Grass is baked
-## into farm.tscn, so this script only ever needs the dirt id.
+## Dirt terrain id inside game_tile_set.tres terrain_set 0. Farm only ever
+## paints tilled soil, so it only needs the dirt id.
 const TERRAIN_DIRT := 1
 
 ## Fired after a plot actually changed soil/plant state.
@@ -45,29 +46,17 @@ var crops = null
 
 ## The single shared layer that draws tilled soil for every plot.
 var dirt_layer: TileMapLayer = null
-var grass_layer: TileMapLayer = null
 
 ## Turned off by tests so growth can be stepped deterministically. Gameplay
 ## leaves it true; the plot never ticks growth itself either way.
 var auto_tick := true
-
-## Per-instance switches so a world scene (Main) can turn the farm's baked
-## grass off or move its dirt layer without duplicating Farm's child nodes.
-## Defaults keep a standalone farm.tscn unchanged.
-@export var grass_layer_enabled := true
-@export var dirt_layer_z_index := 1
 
 
 func _ready() -> void:
 	if Engine.is_editor_hint():
 		return
 
-	grass_layer = _find_layer("GrassLayer")
-	dirt_layer = _find_layer("DirtLayer")
-	if grass_layer != null:
-		grass_layer.enabled = grass_layer_enabled
-	if dirt_layer != null:
-		dirt_layer.z_index = dirt_layer_z_index
+	dirt_layer = get_node_or_null("DirtLayer") as TileMapLayer
 
 	items = ItemDBScript.new()
 	items.load_default_catalog()
@@ -188,14 +177,6 @@ func tick(delta: float) -> void:
 
 # --- terrain ----------------------------------------------------------------
 
-func _find_layer(layer_name: String) -> TileMapLayer:
-	# Target structure is Farm/World/<Layer>; the direct-child form keeps older
-	# scenes that placed the layers at the farm root working.
-	var layer := get_node_or_null("World/" + layer_name) as TileMapLayer
-	if layer == null:
-		layer = get_node_or_null(layer_name) as TileMapLayer
-	return layer
-
 
 func _soil_cell(world_position: Vector2) -> Vector2i:
 	return dirt_layer.local_to_map(dirt_layer.to_local(world_position))
@@ -209,7 +190,7 @@ func _paint_soil(plot, is_tilled: bool) -> void:
 	if is_tilled:
 		dirt_layer.set_cells_terrain_connect([cell], 0, TERRAIN_DIRT)
 	elif dirt_layer.get_cell_source_id(cell) != -1:
-		# Untilled: clear the cell so grass shows through again.
+		# Untilled: clear the cell so the Island grass underneath shows through.
 		dirt_layer.erase_cell(cell)
 		_reconnect_dirt()
 

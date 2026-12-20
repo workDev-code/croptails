@@ -1,7 +1,8 @@
 ## Main scene integration.
 ##
-## Verifies the playable world wiring: island terrain, player spawn, camera
-## setup, trees and farm plots on clear grass, and both gameplay loops.
+## Verifies the playable world wiring: island terrain, landmarks, path/fence
+## layout, player spawn, camera setup, trees (complete sprites only), farm
+## plots on clear grass, and both gameplay loops.
 ##
 ## Also documents the open door bug (B1) as a KNOWN FAIL so it cannot be
 ## forgotten without turning the suite red.
@@ -10,6 +11,17 @@ extends "res://tests/lib/test_case.gd"
 const MAIN := "res://scenes/world/main.tscn"
 const CROP_ON_SCREEN_X := 160.0   # viewport 640 / zoom 2 = 320 wide -> +/-160
 const CROP_ON_SCREEN_Y := 90.0    # 360 / 2 = 180 tall -> +/-90
+const GRASS_CELL_COUNT := 434
+const FARM_FENCE := Rect2i(27, 9, 8, 7)
+const YARD_FENCE := Rect2i(17, 18, 10, 5)
+const POND := Rect2i(11, 18, 4, 3)
+# The three complete tree sprites approved for the map. Partial/cut-off sheet
+# entries (lamps, posts, clipped canopies) must never be used.
+const TREE_REGIONS := [
+	Rect2(0, 0, 16, 32),
+	Rect2(19, 0, 26, 32),
+	Rect2(51, 0, 26, 32),
+]
 
 var _world: Node
 var _player: Player
@@ -20,7 +32,8 @@ func run_suite() -> void:
 	suite_name = "test_world"
 
 	await _case("scene structure and camera", _structure)
-	await _case("trees sit on clear grass", _tree_placement)
+	await _case("fences have collision and gates stay open", _fence_collision)
+	await _case("trees use complete sprites on clear grass", _tree_placement)
 	await _case("walk up to a tree and chop it", _chop_loop)
 	await _case("farm uses the island floor", _farm_placement)
 	await _case("walk to the farm and grow a crop", _farm_loop)
@@ -33,8 +46,8 @@ func _case(title: String, body: Callable) -> void:
 	_world = await fresh(MAIN)
 	if _world == null:
 		return
-	_player = _world.get_node("Player") as Player
-	_camera = _world.get_node("Player/Camera2D") as Camera2D
+	_player = _world.get_node("YSort/Player") as Player
+	_camera = _world.get_node("YSort/Player/Camera2D") as Camera2D
 	await body.call()
 	await clear_world()
 	_world = null
@@ -52,41 +65,153 @@ func _grass() -> TileMapLayer:
 	return _world.get_node("Island/GameTileMap/Grass") as TileMapLayer
 
 
+func _water() -> TileMapLayer:
+	return _world.get_node("Island/GameTileMap/Water") as TileMapLayer
+
+
+func _paths() -> TileMapLayer:
+	return _world.get_node("Island/GameTileMap/Paths") as TileMapLayer
+
+
+func _fences() -> TileMapLayer:
+	return _world.get_node("YSort/Farmstead/Fences") as TileMapLayer
+
+
+func _decor() -> TileMapLayer:
+	return _world.get_node("Island/GameTileMap/Decor") as TileMapLayer
+
+
 func _has_cell(layer: TileMapLayer, world_pos: Vector2) -> bool:
 	return layer.get_cell_source_id(layer.local_to_map(layer.to_local(world_pos))) != -1
 
 
 # --- cases -------------------------------------------------------------------
 
+func _farmstead() -> Node2D:
+	return _world.get_node_or_null("YSort/Farmstead") as Node2D
+
+
 func _structure() -> void:
 	check_true("Island exists", _world.has_node("Island"))
 	check_true("GameTileMap exists", _world.has_node("Island/GameTileMap"))
-	check_true("LargeHouse exists", _world.has_node("Island/GameTileMap/LargeHouse"))
-	check("grass cell count", _grass().get_used_cells().size(), 770)
-	check("island offset", (_world.get_node("Island") as Node2D).position, Vector2(35, 134))
-	check("player spawn", _player.position, Vector2(257, 220))
+	# Island is terrain only; built objects and the farm live under Farmstead.
+	check("Island/GameTileMap contains only terrain layers",
+		_world.get_node("Island/GameTileMap").get_child_count(), 4)
+	check_false("Island has no built fences", _world.has_node("Island/GameTileMap/Fences"))
+	check_false("Island has no LargeHouse", _world.has_node("Island/GameTileMap/LargeHouse"))
+	var farmstead := _farmstead()
+	check("Farmstead reuses farmstead.tscn",
+		farmstead.scene_file_path if farmstead != null else "",
+		"res://scenes/farm/farmstead.tscn")
+	check_true("Farmstead participates in y-sort", farmstead != null and farmstead.y_sort_enabled)
+	check_true("Farmstead owns the large house", _world.has_node("YSort/Farmstead/LargeHouse"))
+	check_true("Farmstead owns the farm", _world.has_node("YSort/Farmstead/Farm"))
+	check_true("Farmstead owns the nest", _world.has_node("YSort/Farmstead/Nest"))
+	check_true("Farmstead owns the fences", _world.has_node("YSort/Farmstead/Fences"))
+	check_true("Farmstead owns the coop", _world.has_node("YSort/Farmstead/ChickenCoop"))
+	check_true("Farmstead owns the flock", _world.has_node("YSort/Farmstead/ChickenFlock"))
+	check_true("Paths layer exists and has cells", _paths() != null and _paths().get_used_cells().size() > 0)
+	check_true("Fences layer exists and has cells", _fences() != null and _fences().get_used_cells().size() > 0)
+	check_true("Decor layer exists and has cells", _decor() != null and _decor().get_used_cells().size() > 0)
+	check("grass cell count", _grass().get_used_cells().size(), GRASS_CELL_COUNT)
+	check("island offset", (_world.get_node("Island") as Node2D).position, Vector2.ZERO)
+	check("player spawn", _player.position, Vector2(352, 280))
 	check("camera zoom", _camera.zoom, Vector2(2, 2))
 	check_true("camera smoothing on", _camera.position_smoothing_enabled)
 	check_true("camera is current", _camera.is_current())
-	check("tree count", _trees().size(), 3)
+	check("tree count", _trees().size(), 20)
+	var map_trees := _world.get_node_or_null("YSort/MapTrees") as Node2D
+	check("tree placements reuse map_trees.tscn",
+		map_trees.scene_file_path if map_trees != null else "",
+		"res://scenes/environment/trees/map_trees.tscn")
+	var main_src := FileAccess.get_file_as_string("res://scenes/world/main.tscn")
+	check_false("Main does not declare tree nodes", main_src.contains('[node name="Tree'))
+	check_false("Main does not redeclare Farmstead children", main_src.contains('parent="YSort/Farmstead"'))
+	var map_trees_src := FileAccess.get_file_as_string("res://scenes/environment/trees/map_trees.tscn")
+	check("map_trees uses the single tree scene",
+		map_trees_src.count('instance=ExtResource("1_tree")'), 20)
+	for obsolete in ["tree_small.tscn", "tree_big.tscn", "tree_flowering.tscn"]:
+		check_false("%s no longer exists" % obsolete,
+			ResourceLoader.exists("res://scenes/environment/trees/" + obsolete))
+	check_true("outdoor chicken coop in Farmstead", _world.has_node("YSort/Farmstead/ChickenCoop"))
+	check_false("walk-in chicken house no longer in Main", _world.has_node("ChickenHouse"))
+	# The pond is carved out of the grass and shows the water layer.
+	var pond_tile := Vector2i(POND.position.x + 1, POND.position.y + 1)
+	check("pond has no grass", _grass().get_cell_source_id(pond_tile), -1)
+	check_true("pond shows water", _water().get_cell_source_id(pond_tile) != -1)
+	# Gates stay open in the fence ring so both areas remain reachable.
+	check("farm gate open", _fences().get_cell_source_id(Vector2i(30, 15)), -1)
+	check("yard gate open", _fences().get_cell_source_id(Vector2i(19, 18)), -1)
 
+
+
+func _fence_collision() -> void:
+	var fences := _fences()
+	check_true("Fences collision enabled", fences.collision_enabled)
+	var tile_set := fences.tile_set
+	check("fence tileset has one physics layer", tile_set.get_physics_layers_count(), 1)
+	if tile_set.get_physics_layers_count() > 0:
+		check("fence physics layer is Ground", tile_set.get_physics_layer_collision_layer(0), 1)
+
+	var without_collision := 0
+	for cell in fences.get_used_cells():
+		var source_id := fences.get_cell_source_id(cell)
+		var source := tile_set.get_source(source_id) as TileSetAtlasSource
+		if source == null or tile_set.get_physics_layers_count() == 0:
+			without_collision += 1
+			continue
+		var data := source.get_tile_data(fences.get_cell_atlas_coords(cell),
+			fences.get_cell_alternative_tile(cell))
+		if data == null or data.get_collision_polygons_count(0) == 0:
+			without_collision += 1
+	check("every fence cell has collision", without_collision, 0)
+
+	# Vertical farm fence tile (27, 12): its collision stops the player.
+	_player.global_position = Vector2(424, 200)
+	await frames(2)
+	press("walk_right")
+	await frames(60)
+	release("walk_right")
+	await frames(1)
+	check_true("fence blocks the player", _player.global_position.x < 435.0)
+
+	# Farm gate is the empty gap at tiles (30..31, 15); the player can pass it.
+	_player.global_position = Vector2(496, 270)
+	await frames(2)
+	press("walk_up")
+	await frames(60)
+	release("walk_up")
+	await frames(1)
+	check_true("farm gate remains passable", _player.global_position.y < 230.0)
 
 func _tree_placement() -> void:
-	var wall := _world.get_node("Island/GameTileMap/LargeHouse/HouseTilemap/Wall") as TileMapLayer
-	var furniture := _world.get_node("Island/GameTileMap/LargeHouse/HouseTilemap/Furniture") as TileMapLayer
+	var wall := _world.get_node("YSort/Farmstead/LargeHouse/HouseTilemap/Wall") as TileMapLayer
+	var furniture := _world.get_node("YSort/Farmstead/LargeHouse/HouseTilemap/Furniture") as TileMapLayer
+	var house_rect := Rect2i(10, 7, 16, 10)
 	for tree in _trees():
 		var trunk := tree.get_trunk_position()
 		check_true("%s on grass" % tree.name, _has_cell(_grass(), trunk))
 		check_false("%s clear of walls" % tree.name, _has_cell(wall, trunk))
 		check_false("%s clear of furniture" % tree.name, _has_cell(furniture, trunk))
-		# Every tree should be visible from the spawn point at zoom 2.
-		var offset := trunk - _player.global_position
-		check_true("%s visible from spawn" % tree.name,
-			absf(offset.x) < CROP_ON_SCREEN_X and absf(offset.y) < CROP_ON_SCREEN_Y)
+		var cell := Vector2i(floori(trunk.x / 16.0), floori(trunk.y / 16.0))
+		check_false("%s outside the house" % tree.name, house_rect.has_point(cell))
+		check_false("%s outside the farm" % tree.name, FARM_FENCE.has_point(cell))
+		check_false("%s outside the chicken yard" % tree.name, YARD_FENCE.has_point(cell))
+		check_false("%s outside the pond" % tree.name, POND.has_point(cell))
+		var sprite := tree.get_node_or_null("TreeSprite") as Sprite2D
+		var atlas := sprite.texture as AtlasTexture if sprite != null else null
+		check_true("%s uses an atlas sprite" % tree.name, atlas != null)
+		if atlas != null:
+			check_true("%s uses a complete tree sprite" % tree.name, TREE_REGIONS.has(atlas.region))
+	# The chopping-loop tree sits on the path from spawn.
+	var first := _world.get_node("YSort/MapTrees/Tree") as BaseTree
+	var offset := first.get_trunk_position() - _player.global_position
+	check_true("first tree visible from spawn",
+		absf(offset.x) < CROP_ON_SCREEN_X and absf(offset.y) < CROP_ON_SCREEN_Y)
 
 
 func _chop_loop() -> void:
-	var tree: BaseTree = _world.get_node("Tree") as BaseTree
+	var tree: BaseTree = _world.get_node("YSort/MapTrees/Tree") as BaseTree
 	var trunk := tree.get_trunk_position()
 
 	press("walk_right")
@@ -97,6 +222,14 @@ func _chop_loop() -> void:
 	release("walk_right")
 	await frames(1)
 	check_true("walked up to the tree", _player.global_position.x > trunk.x - 30.0)
+	# Line the player up with the trunk so the forward hitbox overlaps it.
+	press("walk_down")
+	for i in 40:
+		await frames(1)
+		if _player.global_position.y >= trunk.y - 1.0:
+			break
+	release("walk_down")
+	await frames(1)
 
 	_player.facing = PlayerConstants.Facing.RIGHT
 	tap("select_chopping")
@@ -107,7 +240,7 @@ func _chop_loop() -> void:
 		await frames(32)
 
 	check_true("tree became a stump", tree.is_stump)
-	check_true("stump sprite visible", _world.get_node("Tree/StumpSprite").visible)
+	check_true("stump sprite visible", _world.get_node("YSort/MapTrees/Tree/StumpSprite").visible)
 	check_true("camera still tracking the player", _camera.is_current())
 
 	for other in _trees():
@@ -116,11 +249,16 @@ func _chop_loop() -> void:
 
 
 func _farm_placement() -> void:
-	var farm := _world.get_node("Farm") as Farm
-	var house := _world.get_node("Island/GameTileMap/LargeHouse/HouseTilemap")
-	check_false("farm's standalone grass is disabled", farm.grass_layer.enabled)
+	var farm := _world.get_node("YSort/Farmstead/Farm") as Farm
+	var house := _world.get_node("YSort/Farmstead/LargeHouse/HouseTilemap")
+	check("farm has no grass layer", farm.get_node_or_null("GrassLayer"), null)
+	check("farm owns exactly one terrain layer",
+		farm.find_children("*", "TileMapLayer", true, false).size(), 1)
 	check_true("island grass stays enabled", _grass().enabled)
-	check_true("farm dirt stays enabled", farm.dirt_layer.enabled)
+	check_true("farm dirt stays enabled", farm.dirt_layer != null and farm.dirt_layer.enabled)
+	if farm.dirt_layer != null:
+		check_true("farm dirt draws above island grass",
+			farm.z_index + farm.dirt_layer.z_index > _grass().z_index)
 	check("six farm plots", farm.get_plots().size(), 6)
 	for plot: CropPlot in farm.get_plots():
 		var center := plot.global_position
@@ -129,23 +267,32 @@ func _farm_placement() -> void:
 		check_true("%s on island grass" % plot.name, _has_cell(_grass(), center))
 		check_false("%s outside the house" % plot.name,
 			_has_cell(house.get_node("Wall"), center) or _has_cell(house.get_node("Floor"), center))
+		var cell := Vector2i(floori(center.x / 16.0), floori(center.y / 16.0))
+		check_true("%s inside the farm fence" % plot.name, FARM_FENCE.has_point(cell))
 
 
 func _farm_loop() -> void:
-	var farm := _world.get_node("Farm") as Farm
+	var farm := _world.get_node("YSort/Farmstead/Farm") as Farm
 	farm.auto_tick = false
 	var plot := farm.get_node("Plots/Plot0") as CropPlot
 	var adjacent := farm.get_node("Plots/Plot1") as CropPlot
 
+	# Walk east along the path to the farm gate, then north through the gate.
 	press("walk_right")
-	await frames(8)
-	release("walk_right")
-	press("walk_down")
-	for i in 32:
+	for i in 160:
 		await frames(1)
-		if _player.global_position.y >= plot.global_position.y - 20.0:
+		if _player.global_position.x >= plot.global_position.x:
 			break
-	release("walk_down")
+	release("walk_right")
+	await frames(1)
+	press("walk_up")
+	for i in 140:
+		await frames(1)
+		if _player.global_position.y <= plot.global_position.y - 20.0:
+			break
+	release("walk_up")
+	# We approached from the south, so turn around to face the plot below.
+	_player.facing = PlayerConstants.Facing.FRONT
 	await frames(2)
 	check("walked into range of first plot",
 		farm.get_plot_ahead(_player.global_position, Vector2i.DOWN), plot)
@@ -191,7 +338,7 @@ func _farm_loop() -> void:
 ## is reported as KNOWN FAIL (it does not fail the run). When B1 is fixed this
 ## flips to KNOWN FIXED and should be promoted to check_true().
 func _door_b1() -> void:
-	var door: Node2D = _world.get_node("Island/GameTileMap/LargeHouse/Door")
+	var door: Node2D = _world.get_node("YSort/Farmstead/LargeHouse/Door")
 	var collision := door.get_node("CollisionShape2D") as CollisionShape2D
 
 	_player.global_position = door.global_position + Vector2(0, 9)

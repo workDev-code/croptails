@@ -352,18 +352,19 @@ and by the gameplay test room, so there is one farming implementation, not two.
 
 ```
 Farm (Node2D, farm.gd)
-├── World (Node2D)
-│   ├── GrassLayer   TileMapLayer, grass baked in the scene (336 cells)
-│   └── DirtLayer    TileMapLayer, empty until a plot is tilled (z = 1)
+├── DirtLayer    TileMapLayer, empty until a plot is tilled
 ├── Plots (Node2D)
-│   ├── Plot0        instance of scenes/objects/crop_plot.tscn
-│   └── ... Plot5    same scene, different position
-└── (controller lives on the root, see note below)
+│   ├── Plot0    instance of scenes/objects/crop_plot.tscn
+│   └── ... Plot5 same scene, different position
+├── FarmBorder   Line2D
+└── FarmSign     Label
 ```
 
-- **Scene defines structure.** Both layers carry their `tile_set`, and the grass
-  `tile_map_data` is stored in the `.tscn`, so the map is visible and editable
-  in the Godot editor. Nothing is generated at runtime.
+- **Farm owns soil only.** `DirtLayer` carries its `tile_set` and starts empty;
+  tilled cells are painted above the island floor and cleared again when
+  untilled. Natural grass belongs to `Island/GameTileMap/Grass`, never to Farm,
+  so there is no grass layer to overlap the island. Nothing is generated at
+  runtime.
 - **`FarmController` is not a separate node.** The task's target tree had a
   `FarmController (Node)` child; the controller responsibilities live directly
   on the `Farm` root script instead, which keeps one node instead of an empty
@@ -393,11 +394,15 @@ and it never creates a `TileMapLayer` — terrain is declared, not built.
 
 ### Main world integration
 
-`scenes/world/main.tscn` instances Farm southeast of the player spawn. Its six
-plots align with the island's 16px grass grid; this instance disables
-`World/GrassLayer` and draws `DirtLayer` between the island and player. The
-standalone farm still has its baked grass. Farm converts world positions to
-DirtLayer-local cells for both soil painting and aiming.
+`scenes/world/main.tscn` is a thin composition root: `Island` owns natural
+terrain (`Water`, `Grass`, `Paths`, `Decor`), while `Farmstead` owns built and
+farm elements including `Farm`, `Fences`, `LargeHouse`, `Nest`, `ChickenCoop`
+and `ChickenFlock`. Farm's six plots align with the island's 16px grass grid;
+`Farm` contains no grass layer, and its `DirtLayer` paints only tilled cells
+above `Island/Grass` and below actors. Farm converts world positions to
+DirtLayer-local cells for both soil painting and aiming. `Fences` uses
+`tilesets/map_fences_tileset.tres` with a Ground physics layer: every fence
+tile carries collision while the empty gate gaps remain passable.
 
 The Main controller listens for the player's completed hoe and watering-can
 swings and aims using the facing locked at swing start. `E` checks regular
@@ -418,13 +423,14 @@ for the swing animation before applying them.
 - Tool choice is read from `Player.selected_tool`, which is exactly what the
   real `1`/`2`/`3` handlers set; the room adds no input layer.
 - Facing comes from `Player.facing`, set by the real movement code.
-- Neither the growth clock nor the terrain is built by the room: both live in
-  `scenes/farm/farm.tscn` (`Farm`), which the room instances as a child. The
-  room only reaches the farm through its API (`till`, `plant`, `water`,
-  `harvest`, `tick`); it owns no `CropGrowthSystem` and no `TileMapLayer`.
-- `Farm` resolves `World/GrassLayer` (grass baked into the scene) and
-  `World/DirtLayer` (empty until tilled). Autotile rules come from
-  `tilesets/game_tile_set.tres`: Grass is terrain 0, Dirt is terrain 1.
+- The growth clock and soil layer live in `scenes/farm/farm.tscn` (`Farm`),
+  which the room instances as a child. The room only reaches the farm through
+  its API (`till`, `plant`, `water`, `harvest`, `tick`); it owns no
+  `CropGrowthSystem` and no `TileMapLayer`.
+- `Farm` resolves only `DirtLayer` (empty until tilled); it has no grass layer.
+  Natural grass remains on `Island/GameTileMap/Grass` in the main world.
+  Autotile rules come from `tilesets/game_tile_set.tres`: Grass is terrain 0
+  for the island, Dirt is terrain 1 for tilled farm cells.
 - `E` is state-driven: ripe → harvest, tilled → sow, empty → hint, growing →
   wait.
 

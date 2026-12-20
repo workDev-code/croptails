@@ -4,8 +4,8 @@ extends Node2D
 ## Crop planted when no seed is chosen in the tools panel.
 @export var starter_crop_id: StringName = &"wheat"
 
-@onready var _farm: Farm = $Farm
-@onready var _player: Player = $Player
+@onready var _farm: Farm = $YSort/Farmstead/Farm
+@onready var _player: Player = $YSort/Player
 @onready var _tools_panel: ToolsPanel = $HUD/ToolsPanel
 
 

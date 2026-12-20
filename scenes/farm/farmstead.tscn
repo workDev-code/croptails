@@ -1,0 +1,34 @@
+[gd_scene format=4 uid="uid://c1dwt07j7mxjg"]
+
+[ext_resource type="PackedScene" uid="uid://chg77do2ce6i2" path="res://scenes/farm/farm.tscn" id="1_farm"]
+[ext_resource type="PackedScene" uid="uid://cjug6ryou6ssa" path="res://scenes/houses/large_house.tscn" id="2_house"]
+[ext_resource type="TileSet" uid="uid://ctbo0w1s3yinv" path="res://tilesets/map_fences_tileset.tres" id="3_fences_ts"]
+[ext_resource type="PackedScene" path="res://scenes/objects/chicken_coop.tscn" id="4_coop"]
+[ext_resource type="PackedScene" path="res://scenes/npc/chicken_yard_flock.tscn" id="5_flock"]
+[ext_resource type="PackedScene" path="res://scenes/objects/chicken_nest.tscn" id="6_nest"]
+
+[node name="Farmstead" type="Node2D" unique_id=552116254]
+y_sort_enabled = true
+
+[node name="Farm" parent="." unique_id=1890221738 instance=ExtResource("1_farm")]
+z_index = -2
+position = Vector2(288, 64)
+
+[node name="Fences" type="TileMapLayer" parent="." unique_id=1372284741]
+z_index = -3
+tile_map_data = PackedByteArray("AAAbAAkAAAABAAEAAAAcAAkAAAACAAEAAAAdAAkAAAACAAEAAAAeAAkAAAACAAEAAAAfAAkAAAACAAEAAAAgAAkAAAACAAEAAAAhAAkAAAACAAEAAAAiAAkAAAADAAEAAAAbAA8AAAABAAEAAAAcAA8AAAACAAEAAAAdAA8AAAADAAEAAAAgAA8AAAABAAEAAAAhAA8AAAACAAEAAAAiAA8AAAADAAEAAAAbAAoAAAAAAAEAAAAiAAoAAAAAAAEAAAAbAAsAAAAAAAEAAAAiAAsAAAAAAAEAAAAbAAwAAAAAAAEAAAAiAAwAAAAAAAEAAAAbAA0AAAAAAAEAAAAiAA0AAAAAAAEAAAAbAA4AAAAAAAEAAAAiAA4AAAAAAAEAAAARABIAAAABAAEAAAASABIAAAADAAEAAAAVABIAAAABAAEAAAAWABIAAAACAAEAAAAXABIAAAACAAEAAAAYABIAAAACAAEAAAAZABIAAAACAAEAAAAaABIAAAADAAEAAAARABYAAAABAAEAAAASABYAAAACAAEAAAATABYAAAACAAEAAAAUABYAAAACAAEAAAAVABYAAAACAAEAAAAWABYAAAACAAEAAAAXABYAAAACAAEAAAAYABYAAAACAAEAAAAZABYAAAACAAEAAAAaABYAAAADAAEAAAARABMAAAAAAAEAAAAaABMAAAAAAAEAAAARABQAAAAAAAEAAAAaABQAAAAAAAEAAAARABUAAAAAAAEAAAAaABUAAAAAAAEAAAA=")
+tile_set = ExtResource("3_fences_ts")
+
+[node name="LargeHouse" parent="." unique_id=961143904 instance=ExtResource("2_house")]
+z_index = -1
+position = Vector2(160, 224)
+
+[node name="Nest" parent="." unique_id=1138696173 instance=ExtResource("6_nest")]
+position = Vector2(344, 314)
+
+[node name="ChickenCoop" parent="." unique_id=702576354 instance=ExtResource("4_coop")]
+position = Vector2(376, 352)
+
+[node name="ChickenFlock" parent="." unique_id=1487358634 instance=ExtResource("5_flock")]
+y_sort_enabled = true
+position = Vector2(288, 304)

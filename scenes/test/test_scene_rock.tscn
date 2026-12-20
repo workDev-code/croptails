@@ -14,3 +14,6 @@ position = Vector2(218, 110)
 
 [node name="Rock" parent="." unique_id=1000000001 instance=ExtResource("3_rock")]
 position = Vector2(278, 110)
+
+[node name="Rock2" parent="." unique_id=966537895 instance=ExtResource("3_rock")]
+position = Vector2(279, 135)

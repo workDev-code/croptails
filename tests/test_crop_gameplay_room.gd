@@ -39,7 +39,7 @@ func run_suite() -> void:
 	await _case("seed selector changes what gets planted", _seed_selector)
 	await _case("tilling does not destroy a planted crop", _till_occupied)
 	await _case("WASD moves the player and updates facing", _movement)
-	await _case("farm owns the terrain layers, plots own only state", _terrain_layers)
+	await _case("farm owns only soil, plots own only state", _terrain_layers)
 	await _case("dirt autotile draws corners for adjacent plots", _dirt_autotile)
 	await _case("layout and HUD fit the viewport", _layout)
 
@@ -426,11 +426,13 @@ func _terrain_layers() -> void:
 	if farm == null:
 		return
 
-	var grass := farm.get_node_or_null("World/GrassLayer") as TileMapLayer
-	var dirt := farm.get_node_or_null("World/DirtLayer") as TileMapLayer
-	check("one shared GrassLayer", grass != null, true)
+	var dirt := farm.get_node_or_null("DirtLayer") as TileMapLayer
+	check("Farm has no GrassLayer", farm.get_node_or_null("GrassLayer"), null)
+	check("Farm has no World grass wrapper", farm.get_node_or_null("World"), null)
 	check("one shared DirtLayer", dirt != null, true)
-	check("grass layer painted", grass.get_used_cells().size() > 0, true)
+	if dirt == null:
+		return
+	check("dirt layer has a tile set", dirt.tile_set != null, true)
 	check("dirt layer starts empty", dirt.get_used_cells().size(), 0)
 
 	# The architectural rule: no plot may own a TileMapLayer of its own.
@@ -480,7 +482,7 @@ func _dirt_autotile() -> void:
 # --- helpers ----------------------------------------------------------------
 
 func _dirt_layer() -> TileMapLayer:
-	return _room.get_node("Farm/World/DirtLayer") as TileMapLayer
+	return _room.get_node("Farm/DirtLayer") as TileMapLayer
 
 func _hud_text() -> String:
 	var label := _room.find_child("generated_panel", true, false)

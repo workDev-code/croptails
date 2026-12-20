@@ -2,7 +2,7 @@
 ##
 ## Proves the extraction contract from the refactor task:
 ##   1. the scene instantiates on its own;
-##   2. GrassLayer/DirtLayer are declared in the scene (editor-visible);
+##   2. Farm declares only DirtLayer as terrain (natural grass is Island's);
 ##   3. plots are initialised from scene declarations;
 ##   4. tilling paints DirtLayer;
 ##   5-7. plant / water / growth go through Farm's API and the one clock;
@@ -17,16 +17,13 @@ const FarmScript := preload("res://scripts/gameplay/farm.gd")
 const CROP_PLOT_SCENE := "res://scenes/objects/crop_plot.tscn"
 const CropPlotScript := preload("res://scripts/objects/crop_plot.gd")
 
-## Grass cells baked into farm.tscn from the previously generated layer.
-const BAKED_GRASS_CELLS := 336
-
 var _farm: FarmScript
 
 func run_suite() -> void:
 	suite_name = "test_farm_scene"
 
 	await _case("farm scene instantiates", _instantiates)
-	await _case("grass and dirt layers are scene nodes", _layers)
+	await _case("farm declares only its soil layer", _layers)
 	await _case("plots are declared and initialised", _plots)
 	await _case("tilling paints the dirt layer", _till_paints)
 	await _case("planting works through the farm API", _plant)
@@ -74,20 +71,20 @@ func _instantiates() -> void:
 func _layers() -> void:
 	if not await _spawn_farm():
 		return
-	var grass := _farm.get_node_or_null("World/GrassLayer") as TileMapLayer
-	var dirt := _farm.get_node_or_null("World/DirtLayer") as TileMapLayer
-	check("World/GrassLayer exists", grass != null, true)
-	check("World/DirtLayer exists", dirt != null, true)
-	if grass == null or dirt == null:
+	var dirt := _farm.get_node_or_null("DirtLayer") as TileMapLayer
+	check("DirtLayer exists", dirt != null, true)
+	check("Farm has no GrassLayer", _farm.get_node_or_null("GrassLayer"), null)
+	check("Farm has no World grass wrapper", _farm.get_node_or_null("World"), null)
+	check("Farm owns exactly one terrain layer",
+		_farm.find_children("*", "TileMapLayer", true, false).size(), 1)
+	if dirt == null:
 		return
-	check("grass layer has a tile set", grass.tile_set != null, true)
 	check("dirt layer has a tile set", dirt.tile_set != null, true)
-	# Terrain is declared in the .tscn, not generated at runtime: the baked cell
-	# count must match exactly what the previous generator produced.
-	check("grass cells are baked into the scene", grass.get_used_cells().size(), BAKED_GRASS_CELLS)
 	check("dirt starts empty", dirt.get_used_cells().size(), 0)
-	check("dirt draws above grass", dirt.z_index > grass.z_index, true)
-	check("farm exposes the grass layer", _farm.grass_layer, grass)
+	check("dirt layer is enabled", dirt.enabled, true)
+	var plots := _farm.get_node("Plots") as Node2D
+	check("dirt draws behind the plots",
+		dirt.z_index <= plots.z_index and dirt.get_index() < plots.get_index(), true)
 	check("farm exposes the dirt layer", _farm.dirt_layer, dirt)
 
 
@@ -293,8 +290,10 @@ func _single_logic() -> void:
 	check("room does not preload the growth system",
 		room_src.contains("crop_growth_system.gd"), false)
 
-	# Terrain must be declared, not generated: no runtime layer creation or
-	# grass painting in either script.
+	# Terrain must be declared, not generated: Farm owns soil only, while
+	# Island owns natural grass. No runtime layer creation or grass painting.
+	check("farm script never references a grass layer",
+		farm_src.contains("GrassLayer") or farm_src.contains("grass_layer"), false)
 	for pair in [["farm", farm_src], ["room", room_src]]:
 		var label: String = pair[0]
 		var src: String = pair[1]
@@ -302,14 +301,14 @@ func _single_logic() -> void:
 		check("%s never paints grass terrain" % label, src.contains("TERRAIN_GRASS"), false)
 
 	var farm_scene := _read("res://scenes/farm/farm.tscn")
-	check("farm.tscn declares the grass layer", farm_scene.contains('name="GrassLayer"'), true)
+	check("farm.tscn has no grass layer", farm_scene.contains("GrassLayer"), false)
 	check("farm.tscn instances the shared plot scene",
 		farm_scene.contains('path="res://scenes/objects/crop_plot.tscn"'), true)
 	check("farm.tscn does not paste plot children",
 		farm_scene.contains('name="CropSprite"'), false)
 	check("farm.tscn does not paste InteractableComponent",
 		farm_scene.contains('InteractableComponent"'), false)
-	check("farm.tscn bakes grass tile data", farm_scene.contains("tile_map_data = PackedByteArray("), true)
+	check("farm.tscn does not bake terrain data", farm_scene.contains("tile_map_data"), false)
 	check("farm.tscn declares the dirt layer", farm_scene.contains('name="DirtLayer"'), true)
 
 

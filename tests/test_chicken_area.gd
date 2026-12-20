@@ -166,12 +166,19 @@ func _crowd_rejection() -> void:
 	var chickens := _chickens()
 	var a := chickens[0]
 	var b := chickens[1]
-	# Place a to the left of b, 20 px apart, both in a corner so the leash
-	# does not interfere with the direction test.
-	a.position = Vector2(10, 10)
-	b.position = Vector2(30, 10)
+	# Park every other chicken in the far corner so only this pair matters.
+	for i in range(2, chickens.size()):
+		chickens[i].position = Vector2(155, 125)
+	# Pair sits in the middle of the area, away from the leash edges, so the
+	# only rejected directions are the ones heading through the neighbour.
+	a.speed = 20.0
+	a.position = Vector2(60, 65)
+	b.position = Vector2(100, 65)
 	check_true("path straight at the neighbour is rejected", a.would_crowd(Vector2.RIGHT))
 	check_false("path away from the neighbour is accepted", a.would_crowd(Vector2.LEFT))
+	# Rejection sampling falls back after DIRECTION_TRIES, so a fixed seed keeps
+	# this deterministic while still exercising the real pick_direction path.
+	a.rng.seed = 2026
 	check_true("pick_direction avoids the neighbour when an option exists", not a.would_crowd(a.pick_direction()))
 
 

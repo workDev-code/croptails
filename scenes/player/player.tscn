@@ -5,8 +5,8 @@
 [ext_resource type="Script" uid="uid://ccyokh7l5o6sc" path="res://scripts/player/state_machine/node_state_machine.gd" id="4_xhgwt"]
 [ext_resource type="Script" uid="uid://cjphynh21suj5" path="res://scripts/player/states/walk.gd" id="5_ach0f"]
 [ext_resource type="Script" uid="uid://gigplxgnp32i" path="res://scripts/player/states/tool.gd" id="7_tool"]
+[ext_resource type="Script" uid="uid://cgv3p40s6klgo" path="res://scripts/components/tool_hitbox.gd" id="8_tool_hitbox"]
 [ext_resource type="Script" uid="uid://bb6ryovksylot" path="res://scripts/player/player.gd" id="player_script"]
-[ext_resource type="Script" path="res://scripts/components/tool_hitbox.gd" id="8_tool_hitbox"]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_os4sw"]
 radius = 4.0
@@ -17,7 +17,6 @@ size = Vector2(20, 24)
 [node name="Player" type="CharacterBody2D" unique_id=21755249]
 position = Vector2(222, 86)
 collision_layer = 2
-collision_mask = 1
 script = ExtResource("player_script")
 
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=179092930]
@@ -46,13 +45,13 @@ zoom = Vector2(2, 2)
 position_smoothing_enabled = true
 position_smoothing_speed = 8.0
 
-[node name="ToolHitbox" type="Area2D" parent="."]
+[node name="ToolHitbox" type="Area2D" parent="." unique_id=340627391]
 collision_layer = 0
 collision_mask = 8
 monitoring = false
 monitorable = false
 script = ExtResource("8_tool_hitbox")
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="ToolHitbox"]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="ToolHitbox" unique_id=877608500]
 position = Vector2(0, 12)
 shape = SubResource("RectangleShape2D_tool_hitbox")

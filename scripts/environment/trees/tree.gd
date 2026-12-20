@@ -10,9 +10,17 @@ signal chopped(tree: BaseTree)
 ## Every gameplay query that wants "where does this tree stand" must use
 ## get_trunk_position() instead of position.
 const TRUNK_OFFSET := Vector2(0, 16)
+## Only complete tree sprites from basic_grass_biom_things.png are allowed.
+## Region is the atlas cut; offset keeps the trunk base aligned with the ground.
+const SPRITE_VARIANTS := [
+	{"region": Rect2(0, 0, 16, 32), "offset": Vector2.ZERO},
+	{"region": Rect2(19, 0, 26, 32), "offset": Vector2(0, 2)},
+	{"region": Rect2(51, 0, 26, 32), "offset": Vector2(0, 2)},
+]
 
 @export var max_hp: int = 3
 @export var tree_name: StringName = "tree"
+@export_enum("Small Green", "Big Green", "Big Flowering") var sprite_variant: int = 0
 
 var current_hp: int
 var is_stump: bool = false
@@ -25,6 +33,7 @@ var is_stump: bool = false
 
 func _ready() -> void:
 	add_to_group("tree")
+	_apply_sprite_variant()
 	current_hp = max_hp
 	choppable.chopped.connect(take_damage)
 	print("[TREE] %s ready with health %d" % [tree_name, current_hp])
@@ -33,6 +42,23 @@ func _ready() -> void:
 ## World position where the trunk meets the ground.
 func get_trunk_position() -> Vector2:
 	return global_position + TRUNK_OFFSET
+
+
+## Applies the selected complete sprite without mutating the shared AtlasTexture.
+func _apply_sprite_variant() -> void:
+	if tree_sprite == null:
+		return
+	var index := clampi(sprite_variant, 0, SPRITE_VARIANTS.size() - 1)
+	var data: Dictionary = SPRITE_VARIANTS[index]
+	tree_sprite.offset = data["offset"]
+	if index == 0:
+		return
+	var base_atlas := tree_sprite.texture as AtlasTexture
+	if base_atlas == null:
+		return
+	var variant_atlas := base_atlas.duplicate() as AtlasTexture
+	variant_atlas.region = data["region"]
+	tree_sprite.texture = variant_atlas
 
 
 func take_damage(amount: int) -> void:

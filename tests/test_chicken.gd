@@ -67,10 +67,30 @@ func _collision_layer() -> void:
 func _in_main() -> void:
 	var world := await spawn_scene(MAIN)
 	await frames(2)
-	check_true("ChickenHouse present in Main", world.get_node_or_null("ChickenHouse") != null)
-	var area := world.get_node_or_null("ChickenFlock") as ChickenArea
+	var coop := world.get_node_or_null("YSort/Farmstead/ChickenCoop") as Node2D
+	check_true("outdoor ChickenCoop present in Farmstead", coop != null)
+	check_true("Farmstead scene owns the coop and flock",
+		world.has_node("YSort/Farmstead/ChickenCoop") and world.has_node("YSort/Farmstead/ChickenFlock"))
+	check_true("walk-in ChickenHouse removed from Main", world.get_node_or_null("ChickenHouse") == null)
+	if coop != null:
+		var coop_sprite := coop.get_node_or_null("CoopSprite") as Sprite2D
+		check_true("coop uses the outdoor free_chicken_house sprite",
+			coop_sprite != null and coop_sprite.texture != null
+			and coop_sprite.texture.resource_path == "res://assets/game/objects/free_chicken_house.png")
+		check("coop sits inside the chicken yard", coop.position, Vector2(376, 352))
+	var area := world.get_node_or_null("YSort/Farmstead/ChickenFlock") as ChickenArea
 	check_true("ChickenFlock (a ChickenArea) present in Main", area != null)
+	check("ChickenFlock reuses the yard flock scene",
+		area.scene_file_path if area != null else "", "res://scenes/npc/chicken_yard_flock.tscn")
 	check_true("ChickenArea has bounds", area != null and area.bounds.size.x > 0.0 and area.bounds.size.y > 0.0)
+	check("ChickenArea matches the fenced yard", area.bounds if area != null else Rect2(), Rect2(0, 0, 128, 48))
+	# Main places one flock instance; it must not redeclare the 12 chickens.
+	var main_src := FileAccess.get_file_as_string("res://scenes/world/main.tscn")
+	check_false("Main does not redeclare flock children", main_src.contains('parent="YSort/Farmstead"'))
+	# The yard variant inherits the shared flock instead of copying its chickens.
+	var yard_src := FileAccess.get_file_as_string("res://scenes/npc/chicken_yard_flock.tscn")
+	check_true("yard flock inherits chicken_flock.tscn",
+		yard_src.contains('path="res://scenes/npc/chicken_flock.tscn"'))
 	var flock: Array = []
 	if area != null:
 		for n in area.get_children():
@@ -83,7 +103,7 @@ func _in_main() -> void:
 			if not area.contains(c.position):
 				outside += 1
 	check("every Main chicken starts inside the area", outside, 0)
-	var lone := world.get_node_or_null("Chicken")
+	var lone := world.get_node_or_null("YSort/Chicken")
 	check_true("old lone Chicken node removed (chickens live under ChickenFlock)", lone == null)
 
 
@@ -194,10 +214,20 @@ func _blocked_by_wall() -> void:
 
 	var chicken := await spawn_scene(CHICKEN_SCENE) as Chicken
 	chicken.global_position = Vector2(100, 100)
+	chicken.speed = 20.0
 	chicken.start_moving(Vector2.RIGHT)
-	await frames(120)
+	# Keep the move alive long enough to reach the wall, so the pause must come
+	# from the collision rather than from the move timer. Checking a fixed frame
+	# is flaky: the chicken can finish a short pause and start walking again.
+	chicken.time_left = 10.0
+	var ended_early := false
+	for i in 180:
+		await physics_frame
+		if chicken.mode == Chicken.Mode.PAUSE:
+			ended_early = true
+			break
 	check_true("stopped before the wall", chicken.global_position.x < 130.0)
-	check_true("ended the move early", chicken.mode == Chicken.Mode.PAUSE)
+	check_true("ended the move early", ended_early)
 
 
 func _fixture_has_nodes() -> void:

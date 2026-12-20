@@ -2,42 +2,26 @@
 
 [ext_resource type="PackedScene" path="res://scenes/environment/island/island.tscn" id="1_island"]
 [ext_resource type="PackedScene" uid="uid://clo8x3sfatevm" path="res://scenes/player/player.tscn" id="2_player"]
-[ext_resource type="PackedScene" uid="uid://cs2a3hk7nu825" path="res://scenes/environment/trees/tree.tscn" id="3_tree"]
-[ext_resource type="PackedScene" uid="uid://chg77do2ce6i2" path="res://scenes/farm/farm.tscn" id="4_farm"]
+[ext_resource type="PackedScene" path="res://scenes/farm/farmstead.tscn" id="3_farmstead"]
+[ext_resource type="PackedScene" path="res://scenes/environment/trees/map_trees.tscn" id="4_trees"]
 [ext_resource type="Script" uid="uid://bk3gp3iy540yf" path="res://scripts/world/main.gd" id="5_main"]
 [ext_resource type="PackedScene" uid="uid://cmcu2dhlreaay" path="res://resources/ui/tools_panel.tscn" id="6_tools"]
-[ext_resource type="PackedScene" uid="uid://doomo65csffa5" path="res://scenes/objects/chicken_house.tscn" id="8_house"]
-[ext_resource type="PackedScene" path="res://scenes/npc/chicken_flock.tscn" id="9_flock"]
 
-[node name="Main" type="Node2D" unique_id=1274912060]
+[node name="Main" type="Node2D" unique_id=1696497531]
 script = ExtResource("5_main")
 
-[node name="Island" parent="." unique_id=1015470740 instance=ExtResource("1_island")]
+[node name="Island" parent="." unique_id=991450568 instance=ExtResource("1_island")]
 
-[node name="Farm" parent="." unique_id=159831756 instance=ExtResource("4_farm")]
-position = Vector2(67, 134)
-grass_layer_enabled = false
-dirt_layer_z_index = 0
+[node name="YSort" type="Node2D" parent="." unique_id=110543008]
+y_sort_enabled = true
 
-[node name="Player" parent="." unique_id=97941805 instance=ExtResource("2_player")]
-position = Vector2(257, 220)
+[node name="Player" parent="YSort" unique_id=1654357115 instance=ExtResource("2_player")]
+position = Vector2(352, 280)
 
-[node name="Tree" parent="." unique_id=982037111 instance=ExtResource("3_tree")]
-position = Vector2(380, 202)
+[node name="MapTrees" parent="YSort" unique_id=1263973880 instance=ExtResource("4_trees")]
 
-[node name="Tree2" parent="." unique_id=1076275988 instance=ExtResource("3_tree")]
-position = Vector2(140, 202)
+[node name="Farmstead" parent="YSort" unique_id=998775211 instance=ExtResource("3_farmstead")]
 
-[node name="Tree3" parent="." unique_id=1640337179 instance=ExtResource("3_tree")]
-position = Vector2(380, 254)
+[node name="HUD" type="CanvasLayer" parent="." unique_id=719718076]
 
-[node name="ChickenHouse" parent="." unique_id=2086720483 instance=ExtResource("8_house")]
-position = Vector2(420, 226)
-
-[node name="ChickenFlock" parent="." unique_id=1517859076 instance=ExtResource("9_flock")]
-position = Vector2(436, 242)
-
-[node name="HUD" type="CanvasLayer" parent="." unique_id=500000001]
-
-[node name="ToolsPanel" parent="HUD" unique_id=500000002 instance=ExtResource("6_tools")]
-
+[node name="ToolsPanel" parent="HUD" unique_id=1404321154 instance=ExtResource("6_tools")]
