@@ -13,7 +13,7 @@ func run_suite() -> void:
 	await _case("chicken scene instantiates and is in group", _spawns)
 	await _case("idle animation plays with a frame", _animates)
 	await _case("collision sits on the NPC layer", _collision_layer)
-	await _case("main world places a chicken", _in_main)
+	await _case("main world has a chicken house and a flock of 12", _in_main)
 	await _case("test scene has a chicken and a tree", _fixture_has_nodes)
 	await _case("chicken wanders past a tree without clipping", _tree_blocks)
 	await _case("test scene holds a flock of 12 chickens", _flock_of_12)
@@ -67,8 +67,24 @@ func _collision_layer() -> void:
 func _in_main() -> void:
 	var world := await spawn_scene(MAIN)
 	await frames(2)
-	var chicken := world.get_node_or_null("Chicken")
-	check_true("Chicken node present in Main", chicken != null and chicken is Chicken)
+	check_true("ChickenHouse present in Main", world.get_node_or_null("ChickenHouse") != null)
+	var area := world.get_node_or_null("ChickenArea") as ChickenArea
+	check_true("ChickenArea present in Main", area != null)
+	check_true("ChickenArea has bounds", area != null and area.bounds.size.x > 0.0 and area.bounds.size.y > 0.0)
+	var flock: Array = []
+	if area != null:
+		for n in area.get_children():
+			if n is Chicken:
+				flock.append(n)
+	check("flock size in Main is 12", flock.size(), 12)
+	var outside := 0
+	if area != null:
+		for c in flock:
+			if not area.contains(c.position):
+				outside += 1
+	check("every Main chicken starts inside the area", outside, 0)
+	var lone := world.get_node_or_null("Chicken")
+	check_true("old lone Chicken node removed (chickens live under ChickenArea)", lone == null)
 
 
 func _all_animations() -> void:
