@@ -68,8 +68,8 @@ func _in_main() -> void:
 	var world := await spawn_scene(MAIN)
 	await frames(2)
 	check_true("ChickenHouse present in Main", world.get_node_or_null("ChickenHouse") != null)
-	var area := world.get_node_or_null("ChickenArea") as ChickenArea
-	check_true("ChickenArea present in Main", area != null)
+	var area := world.get_node_or_null("ChickenFlock") as ChickenArea
+	check_true("ChickenFlock (a ChickenArea) present in Main", area != null)
 	check_true("ChickenArea has bounds", area != null and area.bounds.size.x > 0.0 and area.bounds.size.y > 0.0)
 	var flock: Array = []
 	if area != null:
@@ -84,7 +84,7 @@ func _in_main() -> void:
 				outside += 1
 	check("every Main chicken starts inside the area", outside, 0)
 	var lone := world.get_node_or_null("Chicken")
-	check_true("old lone Chicken node removed (chickens live under ChickenArea)", lone == null)
+	check_true("old lone Chicken node removed (chickens live under ChickenFlock)", lone == null)
 
 
 func _all_animations() -> void:

@@ -1,0 +1,44 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" uid="uid://b1fwcafcw3nf1" path="res://scenes/npc/chicken.tscn" id="1_chicken"]
+[ext_resource type="Script" uid="uid://od4luam74bqu" path="res://scripts/npc/chicken_area.gd" id="2_area"]
+
+[node name="ChickenFlock" type="Node2D"]
+script = ExtResource("2_area")
+bounds = Rect2(0, 0, 112, 80)
+
+[node name="Chicken" parent="." instance=ExtResource("1_chicken")]
+position = Vector2(10, 10)
+
+[node name="Chicken2" parent="." instance=ExtResource("1_chicken")]
+position = Vector2(44, 33)
+
+[node name="Chicken3" parent="." instance=ExtResource("1_chicken")]
+position = Vector2(63, 27)
+
+[node name="Chicken4" parent="." instance=ExtResource("1_chicken")]
+position = Vector2(45, 8)
+
+[node name="Chicken5" parent="." instance=ExtResource("1_chicken")]
+position = Vector2(18, 38)
+
+[node name="Chicken6" parent="." instance=ExtResource("1_chicken")]
+position = Vector2(60, 43)
+
+[node name="Chicken7" parent="." instance=ExtResource("1_chicken")]
+position = Vector2(101, 59)
+
+[node name="Chicken8" parent="." instance=ExtResource("1_chicken")]
+position = Vector2(100, 38)
+
+[node name="Chicken9" parent="." instance=ExtResource("1_chicken")]
+position = Vector2(10, 66)
+
+[node name="Chicken10" parent="." instance=ExtResource("1_chicken")]
+position = Vector2(40, 58)
+
+[node name="Chicken11" parent="." instance=ExtResource("1_chicken")]
+position = Vector2(64, 65)
+
+[node name="Chicken12" parent="." instance=ExtResource("1_chicken")]
+position = Vector2(79, 39)

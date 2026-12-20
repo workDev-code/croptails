@@ -6,9 +6,8 @@
 [ext_resource type="PackedScene" uid="uid://chg77do2ce6i2" path="res://scenes/farm/farm.tscn" id="4_farm"]
 [ext_resource type="Script" uid="uid://bk3gp3iy540yf" path="res://scripts/world/main.gd" id="5_main"]
 [ext_resource type="PackedScene" uid="uid://cmcu2dhlreaay" path="res://resources/ui/tools_panel.tscn" id="6_tools"]
-[ext_resource type="PackedScene" uid="uid://b1fwcafcw3nf1" path="res://scenes/npc/chicken.tscn" id="7_chicken"]
 [ext_resource type="PackedScene" uid="uid://doomo65csffa5" path="res://scenes/objects/chicken_house.tscn" id="8_house"]
-[ext_resource type="Script" uid="uid://od4luam74bqu" path="res://scripts/npc/chicken_area.gd" id="9_area"]
+[ext_resource type="PackedScene" path="res://scenes/npc/chicken_flock.tscn" id="9_flock"]
 
 [node name="Main" type="Node2D" unique_id=1274912060]
 script = ExtResource("5_main")
@@ -53,50 +52,11 @@ position = Vector2(140, 202)
 [node name="Tree3" parent="." unique_id=1640337179 instance=ExtResource("3_tree")]
 position = Vector2(380, 254)
 
-[node name="ChickenHouse" parent="." instance=ExtResource("8_house")]
+[node name="ChickenHouse" parent="." unique_id=2086720483 instance=ExtResource("8_house")]
 position = Vector2(420, 226)
 
-[node name="ChickenArea" type="Node2D" parent="."]
+[node name="ChickenFlock" parent="." instance=ExtResource("9_flock")]
 position = Vector2(436, 242)
-script = ExtResource("9_area")
-bounds = Rect2(0, 0, 112, 80)
-
-[node name="Chicken" parent="ChickenArea" instance=ExtResource("7_chicken")]
-position = Vector2(10, 10)
-
-[node name="Chicken2" parent="ChickenArea" instance=ExtResource("7_chicken")]
-position = Vector2(38, 10)
-
-[node name="Chicken3" parent="ChickenArea" instance=ExtResource("7_chicken")]
-position = Vector2(66, 10)
-
-[node name="Chicken4" parent="ChickenArea" instance=ExtResource("7_chicken")]
-position = Vector2(94, 10)
-
-[node name="Chicken5" parent="ChickenArea" instance=ExtResource("7_chicken")]
-position = Vector2(18, 38)
-
-[node name="Chicken6" parent="ChickenArea" instance=ExtResource("7_chicken")]
-position = Vector2(46, 38)
-
-[node name="Chicken7" parent="ChickenArea" instance=ExtResource("7_chicken")]
-position = Vector2(74, 38)
-
-[node name="Chicken8" parent="ChickenArea" instance=ExtResource("7_chicken")]
-position = Vector2(100, 38)
-
-[node name="Chicken9" parent="ChickenArea" instance=ExtResource("7_chicken")]
-position = Vector2(10, 66)
-
-[node name="Chicken10" parent="ChickenArea" instance=ExtResource("7_chicken")]
-position = Vector2(38, 66)
-
-[node name="Chicken11" parent="ChickenArea" instance=ExtResource("7_chicken")]
-position = Vector2(66, 66)
-
-[node name="Chicken12" parent="ChickenArea" instance=ExtResource("7_chicken")]
-position = Vector2(94, 66)
-
 
 [node name="HUD" type="CanvasLayer" parent="." unique_id=500000001]
 
