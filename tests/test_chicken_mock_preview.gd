@@ -217,6 +217,11 @@ func _preview_scene() -> void:
 	check("clicking a yard chicken pets it directly", preview.mock.selected_chicken()["petted_today"], true)
 	preview.reset_mock()
 	preview.mock.eggs_waiting = 1
+	preview.hovered_nest = true
+	preview._primary_action()
+	check("E does not collect a mouse-only nest egg in preview", preview.mock.eggs_waiting, 1)
+	preview.reset_mock()
+	preview.hovered_nest = false
 	preview._handle_click(Vector2(464, 272))
 	check("clicking the nest collects one egg", preview.mock.eggs_collected, 1)
 	check("nest count drops by one", preview.mock.eggs_waiting, 0)
@@ -234,6 +239,9 @@ func _preview_scene() -> void:
 		"scripts/npc/", "scripts/systems/chicken_production", "scripts/objects/chicken_nest",
 		"scenes/npc/", "scenes/objects/chicken_nest", "scenes/world/main",
 	]
+	var yard_source := FileAccess.get_file_as_string(PREVIEW_DIR + "chicken_yard_view.gd")
+	check_true("preview nest prompt uses triangle mouse icon", yard_source.contains("triangle_mouse_icon_2.png"))
+	check_false("preview nest prompt no longer says E collect", yard_source.contains("E: COLLECT"))
 	for file_name in files:
 		var path: String = PREVIEW_DIR + str(file_name)
 		check_true("preview file exists: " + file_name, FileAccess.file_exists(path))

@@ -15,6 +15,7 @@ hệ thống thật.
 | Chăm sóc trực tiếp | **Pet** bằng `E` khi đứng gần gà; **Feed** bằng `F` cho con gần nhất trong tầm. Mỗi hành động đặt cờ `petted_today` / `fed_today`, một lần/ngày. Không có chỉ số, không phạt, không ảnh hưởng sản lượng | `scripts/systems/chicken_care_system.gd`, `scripts/systems/chicken_manager.gd` |
 | Phản hồi ngoài sân | Nhãn `E:PET  F:FEED` hiện khi player tới gần gà; bong bóng chữ ngắn trên đầu gà hiện kết quả chăm sóc khoảng 1.8 giây | `scripts/npc/chicken.gd`, `scenes/npc/chicken.tscn` |
 | Production & Nest | Mỗi gà một đồng hồ đẻ chu kỳ cố định theo cá thể (165–210 giây). Tổ chứa 3 trứng; tổ đầy thì gà giữ READY, không mất tiến độ | `scripts/systems/chicken_production.gd`, `scripts/systems/chicken_production_system.gd` |
+| Nhặt trứng | Đứng gần tổ rồi **click chuột trái** lên quả trứng để nhặt vào Inventory. Tổ hiện icon `triangle_mouse_icon_2.png` khi có trứng trong tầm; `E` không nhặt trứng | `scripts/objects/collectable.gd`, `scripts/objects/chicken_nest.gd`, `scripts/player/player.gd` |
 | Hành vi | Gà tự đi lại, nghỉ ngơi, lang thang trong khu vực như trước; không còn scale tốc độ/thời gian nghỉ theo tính cách | `scripts/npc/chicken.gd`, `scripts/npc/chicken_area.gd` |
 | Điều phối | Tick đồng hồ đẻ, tìm gà gần nhất trong tầm chăm sóc, phát feedback, nối 12 gà với tổ | `scripts/systems/chicken_manager.gd` |
 | Main | Chỉ gắn `ChickenManager`; **không có** `ChickenPanel` hay UI trạng thái gà | `scenes/world/main.tscn` |
@@ -48,7 +49,7 @@ hệ thống thật.
 | --- | --- |
 | `E` khi đứng gần gà | Vuốt ve gà trực tiếp (một lần/ngày) |
 | `F` khi đứng gần gà | Cho gà gần nhất ăn (một lần/ngày) |
-| `E` gần trứng | Nhặt trứng vào Inventory như cũ |
+| Chuột trái lên trứng khi đứng gần | Nhặt trứng vào Inventory; tổ hiện icon `triangle_mouse_icon_2.png` |
 | `1/2/3` | Chọn công cụ như cũ |
 
 Đã xóa toàn bộ phím panel cũ: `C`, `Q`, `Esc` đóng panel, `P` pet riêng và
@@ -58,9 +59,12 @@ các action `care_pet`, `toggle_chicken_panel`, `chicken_panel_next_tab`,
 ## 4. Ưu tiên tương tác và phản hồi
 
 - `Interactable` có `interaction_priority`; `Player.try_interact()` chọn ưu tiên
-  cao hơn trước, rồi mới tới khoảng cách gần nhất.
-- Trứng/drop dùng ưu tiên 10, gà dùng 1, nên đứng chồng lên trứng và gà thì `E`
-  luôn nhặt trứng trước.
+  cao hơn trước, rồi mới tới khoảng cách gần nhất cho các tương tác phím `E`.
+- Drop thường (gỗ) vẫn nhặt bằng `E`. Trứng trong tổ là mouse-only: không nằm
+  trong group `interactable`, nên `E` đứng chồng lên trứng vẫn vuốt ve gà bình thường.
+- Click chuột trái chỉ nhặt trứng khi player ở trong vùng `Interactable` của trứng
+  và click trúng sprite; click trượt, click chuột phải hoặc đứng quá xa đều bỏ qua.
+- Tổ hiện icon `triangle_mouse_icon_2.png` phía trên khi có trứng và player vào tầm.
 - Gà có vùng `Interactable` riêng và nhãn `E:PET  F:FEED` khi player bước vào.
 - Sau mỗi lần chăm sóc, một bong bóng chữ nhỏ ngay trên đầu gà hiện kết quả (ví dụ
   `Mo enjoyed the pet`, `Mo ate some grain` hoặc câu từ chối thân thiện khi đã

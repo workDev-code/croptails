@@ -20,7 +20,7 @@ triển khai cho các tính năng còn lại trong `docs/chicken_what.md`.
 | Va chạm cây, đá, chuồng, hàng rào | Xong | Physics layer Ground + collision của fence/coop |
 | Một đàn 12 con tái sử dụng scene | Xong | `scenes/npc/chicken_flock.tscn`, `chicken_yard_flock.tscn` |
 | Chuồng gà ngoài trời + sân có hàng rào trong Main | Xong | `scenes/farm/farmstead.tscn` |
-| Vật phẩm trứng + nhặt bằng E vào Inventory | Hạ tầng có sẵn | `resources/items/egg.tres`, `Collectable`, `Inventory` |
+| Vật phẩm trứng + nhặt bằng chuột trái vào Inventory | Hạ tầng có sẵn | `resources/items/egg.tres`, `Collectable`, `Inventory` |
 
 ## 2. Khung vừa tạo
 
@@ -31,7 +31,7 @@ gà trong Main** và **chưa tự động đẻ trứng**.
 | --- | --- | --- |
 | `scripts/npc/chicken_state.gd` | Dữ liệu một cá thể: id, tên, cờ `fed_today` / `petted_today` | Lưu/serialize hoạt động; Needs/Condition/Friendship/Personality đã bỏ |
 | `scripts/systems/chicken_production.gd` | Đồng hồ sản xuất thuần cho một con | `advance`, `is_ready`, `take_egg`, serialize hoạt động; khoảng `120s` chỉ là placeholder; chưa được tick |
-| `scripts/objects/chicken_nest.gd` | Tổ đẻ giữ trứng dạng `Collectable` | `lay_egg` tạo trứng thật, giới hạn sức chứa, nhặt bằng E vào Inventory; chưa có ai gọi `lay_egg` tự động |
+| `scripts/objects/chicken_nest.gd` | Tổ đẻ giữ trứng dạng `Collectable` | `lay_egg` tạo trứng thật, giới hạn sức chứa, trứng mouse-only, click chuột trái khi đứng gần để nhặt vào Inventory; chưa có ai gọi `lay_egg` tự động |
 | `scenes/objects/chicken_nest.tscn` | Scene tổ gà, dùng lại atlas `egg_and_nest.png` | `Farmstead/Nest` đã đổi sang instance của scene này, giữ nguyên vị trí/hình ảnh |
 | `scripts/npc/chicken.gd` | Mỗi con có `state` và `production` riêng | Mới tạo dữ liệu và fallback id/tên; chưa đổi di chuyển hay animation |
 | `tests/test_chicken_skeleton.gd` | Test hợp đồng dữ liệu, đồng hồ đẻ, tổ, nhặt trứng, hook trong Main | 80 assertion |
@@ -85,7 +85,7 @@ Nguyên tắc:
 - Chỉ còn hai hành động: **Feed** và **Pet**.
 - Mỗi hành động đặt cờ `fed_today` / `petted_today`, một lần mỗi ngày; không có
   chỉ số, không phạt, không ảnh hưởng sản lượng.
-- `Interactable` ưu tiên trứng cao hơn gà để `E` vẫn nhặt trứng ổn định.
+- Trứng dùng chuột trái, không dùng `E`; tổ hiện icon `triangle_mouse_icon_2.png` khi có trứng trong tầm.
 - Chăm sóc trực tiếp ngoài sân: E vuốt ve, F cho ăn gà gần nhất trong tầm `CARE_REACH`; không có panel.
 
 ### Bước 4: Friendship & Personality (đã bỏ khỏi MVP)

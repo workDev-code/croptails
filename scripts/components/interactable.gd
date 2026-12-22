@@ -13,8 +13,8 @@ signal interacted(player: Node2D)
 
 ## False for targets selected by facing rather than by body overlap.
 @export var use_overlap_interaction := true
-## Higher values win when several interactables overlap the player. Item
-## pickups use 10 and chickens use 1, so E never steals an egg pickup for care.
+## Higher values win when several interactables overlap the player. Regular
+## item pickups use 10 and chickens use 1.
 @export_range(-100, 100, 1) var interaction_priority: int = 0
 
 

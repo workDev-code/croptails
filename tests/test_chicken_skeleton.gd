@@ -19,7 +19,7 @@ func run_suite() -> void:
 	await _case("production clock becomes ready once and can hand over an egg", _production_clock)
 	await _case("production clock round-trips through a save dictionary", _production_serialization)
 	await _case("nest lays collectable eggs up to capacity", _nest_lays)
-	await _case("a laid egg can be collected with E into the player inventory", _nest_pickup)
+	await _case("a laid egg can be collected with mouse click into the player inventory", _nest_pickup)
 	await _case("Main exposes per-chicken state and reuses the nest scene", _main_hooks)
 
 
@@ -186,9 +186,14 @@ func _nest_pickup() -> void:
 	var egg := nest.lay_egg(2)
 	if egg == null:
 		return
-	player.global_position = egg.global_position + Vector2(0, 8)
+	var egg_pos := egg.global_position
+	player.global_position = egg_pos + Vector2(0, 8)
 	await frames(3)
-	tap("interact")
+	var click := InputEventMouseButton.new()
+	click.button_index = MOUSE_BUTTON_LEFT
+	click.pressed = true
+	click.position = player.get_viewport().get_canvas_transform() * egg_pos
+	player._unhandled_input(click)
 	await frames(4)
 	check("egg transferred to inventory", player.inventory.count(EGG), 2)
 	check("collected egg left the nest", nest.egg_count(), 0)

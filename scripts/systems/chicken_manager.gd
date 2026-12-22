@@ -1,7 +1,7 @@
 ## Runtime owner for the farmstead flock's simple daily care and production.
 ##
 ## Stardew-style direct interaction: E on a chicken pets it, F feeds the nearest
-## chicken in reach, and E on eggs still collects them. There is no status UI
+## chicken in reach, and left-clicking an egg collects it. There is no status UI
 ## panel. Chicken nodes keep only identity/movement state; this node ticks the
 ## pure production clocks and routes care actions through one place.
 class_name ChickenManager

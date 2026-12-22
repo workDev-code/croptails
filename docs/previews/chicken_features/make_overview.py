@@ -42,7 +42,7 @@ items = [
     ("01_stardew_yard.png", "01  YARD FIRST", "no side panel; walk up and interact directly"),
     ("02_pet_chicken.png", "02  PET A CHICKEN", "E or click pets once a day with a world bubble"),
     ("03_feed_chicken.png", "03  FEED A CHICKEN", "F feeds the nearest chicken; no penalty if skipped"),
-    ("04_nest_collect.png", "04  NEST & COLLECT", "capacity 3, E or click collects and frees a slot"),
+    ("04_nest_collect.png", "04  NEST & COLLECT", "capacity 3; triangle mouse icon marks eggs, left click collects"),
 ]
 margin, gap, top, cap_h = 16, 16, 84, 25
 img_w = (W - margin * 2 - gap) // 2

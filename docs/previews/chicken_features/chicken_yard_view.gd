@@ -8,6 +8,7 @@ const TEX_CHICKEN := preload("res://assets/game/characters/free_chicken_sprites.
 const TEX_COOP := preload("res://assets/game/objects/free_chicken_house.png")
 const TEX_NEST := preload("res://assets/game/characters/egg_and_nest.png")
 const TEX_EGG := preload("res://assets/game/objects/egg_item.png")
+const TEX_MOUSE := preload("res://assets/ui/triangle_mouse_icon_2.png")
 const TEX_FENCES := preload("res://assets/game/tilesets/fences.png")
 const TEX_PLAYER := preload("res://assets/game/characters/basic_charakter_spritesheet.png")
 
@@ -215,12 +216,10 @@ func _draw_nest() -> void:
 		draw_texture_rect(TEX_EGG, Rect2(NEST_CENTER.x + off.x - 8, NEST_CENTER.y + off.y - 8, 18, 18), false)
 
 	if mock.eggs_waiting > 0:
-		var label := "E: COLLECT"
-		var label_w := FONT.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, 7).x + 10.0
-		var plate := Rect2(round(NEST_CENTER.x - label_w / 2.0), NEST_CENTER.y - 48, label_w, 12)
+		var plate := Rect2(round(NEST_CENTER.x - 9.0), NEST_CENTER.y - 56, 18, 16)
 		draw_rect(plate, Color(0.07, 0.12, 0.13, 0.94), true)
 		draw_rect(plate, COL_GOLD, false, 1.0)
-		draw_string(FONT, Vector2(plate.position.x + 5, plate.position.y + 8), label, HORIZONTAL_ALIGNMENT_LEFT, -1, 7, COL_YELLOW)
+		draw_texture_rect(TEX_MOUSE, Rect2(plate.position.x + 3, plate.position.y + 2, 12, 12), false)
 	else:
 		_draw_text_center("EMPTY", NEST_CENTER.x, NEST_CENTER.y - 36, 6, COL_MUTED)
 	if mock.nest_is_full() and mock.blocking_count() > 0:

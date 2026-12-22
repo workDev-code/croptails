@@ -56,7 +56,7 @@ func _prepare_state(preview: Node, shot_name: String) -> void:
 			preview.open_chicken(0)
 			preview.trigger_action(&"feed")
 		"04_nest_collect.png":
-			preview.mock.advance(15.0)
+			preview.mock.eggs_waiting = 2
 			preview.collect_one_egg()
 			preview.open_chicken(3)
 	preview.queue_redraw()

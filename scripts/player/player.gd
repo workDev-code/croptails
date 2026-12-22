@@ -79,6 +79,14 @@ func get_selected_tool_label() -> String:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if event is InputEventMouseButton:
+		var mouse_event := event as InputEventMouseButton
+		if mouse_event.button_index == MOUSE_BUTTON_LEFT and mouse_event.pressed:
+			var world_pos := get_viewport().get_canvas_transform().affine_inverse() * mouse_event.position
+			if try_collect_at(world_pos):
+				get_viewport().set_input_as_handled()
+		return
+
 	if event.is_action_pressed("select_chopping"):
 		select_tool(PlayerConstants.Tool.CHOPPING)
 		return
@@ -133,8 +141,24 @@ func try_interact() -> void:
 	interaction_resolved.emit(chosen)
 
 
-## Priority first, nearest second. Kept deterministic so egg pickups (10) always
-## beat chicken care (1) even when the player is standing on both.
+## Collects the nearest clicked mouse-only pickup that is also in reach.
+func try_collect_at(world_pos: Vector2) -> bool:
+	var best: Collectable = null
+	var best_distance := INF
+	for node in get_tree().get_nodes_in_group("mouse_collectable"):
+		var target := node as Collectable
+		if target == null or not target.can_mouse_collect(self) or not target.hit_test(world_pos):
+			continue
+		var distance := target.global_position.distance_squared_to(world_pos)
+		if distance < best_distance:
+			best = target
+			best_distance = distance
+	if best == null:
+		return false
+	return best.collect(self)
+
+
+## Priority first, nearest second. Kept deterministic for keyboard overlaps.
 func _is_higher_interaction_priority(a: Interactable, b: Interactable) -> bool:
 	if a.interaction_priority != b.interaction_priority:
 		return a.interaction_priority > b.interaction_priority

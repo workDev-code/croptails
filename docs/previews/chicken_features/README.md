@@ -24,9 +24,9 @@ Trong cửa sổ preview:
 | Thao tác | Tác dụng |
 | --- | --- |
 | Click một con gà | Chọn và vuốt ve trực tiếp |
-| `E` | Vuốt ve con đang chọn (hoặc nhặt trứng khi rê chuột lên tổ) |
+| `E` | Vuốt ve con đang chọn |
 | `F` | Cho con đang rê chuột hoặc đang chọn ăn |
-| Click tổ khi có trứng | Nhặt 1 trứng vào "Inventory" giả |
+| Click quả trứng (hoặc vùng tổ) khi có trứng | Nhặt 1 trứng vào "Inventory" giả; icon `triangle_mouse_icon_2.png` hiện phía trên tổ |
 | `T` | Tua thời gian mô phỏng thêm 30 giây |
 | `Space` | Dừng / tiếp tục mô phỏng và animation |
 | `X` | Đưa mock về trạng thái ban đầu |
@@ -39,7 +39,8 @@ của game (font chỉ có glyph ASCII). Tài liệu và ghi chú duyệt bằng
 
 - **Không có panel**, không có Needs, Condition, Bond points, Friendship hay
   Personality.
-- **Pet** bằng E hoặc click gà; **Feed** bằng F; mỗi hành động một lần/ngày và chỉ
+- **Pet** bằng E hoặc click gà; **Feed** bằng F; **nhặt trứng** bằng click chuột trái
+  với icon `triangle_mouse_icon_2.png`; mỗi hành động chăm sóc một lần/ngày và chỉ
   hiện bong bóng chữ ngắn trên đầu gà.
 - Không chăm sóc không phạt, không đổi tốc độ đẻ.
 - **Production:** mỗi gà có đồng hồ đẻ cố định riêng (mock 44-56 giây; game thật

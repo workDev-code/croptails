@@ -1,5 +1,5 @@
 ## End-to-end contracts for the simplified Stardew-style Chicken MVP:
-## direct E:PET / F:FEED, fixed production clocks and nest flow without a panel.
+## direct E:PET / F:FEED, mouse-click egg pickup, fixed production and nest flow.
 extends "res://tests/lib/test_case.gd"
 
 const RulesScript := preload("res://scripts/systems/chicken_rules.gd")
@@ -20,7 +20,8 @@ func run_suite() -> void:
 	await _case("production system lays only into a free nest and holds ready", _production_system)
 	await _case("Main wires twelve chickens, simple care and production", _main_wiring)
 	await _case("regular care does not change fixed production clocks", _main_production)
-	await _case("player E pets and collects eggs without stealing priority", _interaction_priority)
+	await _case("mouse left click collects eggs in reach", _egg_mouse_collection)
+	await _case("E pets directly while mouse collects overlapping eggs", _interaction_priority)
 	await _case("chicken world text only uses glyphs in the pixel font", _glyphs)
 
 
@@ -208,14 +209,60 @@ func _main_production() -> void:
 	check("waiting hens fill every free slot", nest.egg_count(), nest.capacity)
 	check("three hens reset after laying", manager.chickens.filter(func(c): return c.production.elapsed < 0.001).size(), 3)
 	var egg: Collectable = nest.get_eggs()[0]
-	player.global_position = egg.global_position + Vector2(0, 8)
+	var egg_pos := egg.global_position
+	player.global_position = egg_pos + Vector2(0, 8)
 	await frames(3)
-	tap("interact")
+	_click_world(player, egg_pos)
 	await frames(3)
-	check("E collected one egg into inventory", player.inventory.count(EGG), 1)
+	check("mouse click collected one egg into inventory", player.inventory.count(EGG), 1)
 	check("nest dropped to two eggs", nest.egg_count(), 2)
 	manager.tick(0.01)
 	check("next tick refills the freed slot", nest.egg_count(), nest.capacity)
+	await frames(0)
+
+
+func _egg_mouse_collection() -> void:
+	var world := await fresh(MAIN)
+	if world == null:
+		return
+	var manager := world.get_node("ChickenManager") as ChickenManager
+	manager.auto_tick = false
+	var player := world.get_node("YSort/Player") as Player
+	var nest := world.get_node("YSort/Farmstead/Nest") as ChickenNest
+	var hen: Chicken = manager.chickens[0]
+	hen.production.elapsed = hen.production.lay_interval
+	manager.tick(0.01)
+	var egg: Collectable = nest.get_eggs()[0]
+	var egg_pos := egg.global_position
+	check_true("nest egg is a mouse pickup target", egg.mouse_pickup_only)
+	check_false("mouse-only egg is not in the E interactable group", egg.is_in_group("interactable"))
+	var prompt := nest.get_node_or_null("MousePrompt") as Sprite2D
+	check_true("nest has a mouse pickup prompt", prompt != null)
+	if prompt != null:
+		check_true("nest prompt uses triangle_mouse_icon", prompt.texture != null and prompt.texture.resource_path.ends_with("triangle_mouse_icon_2.png"))
+		check_false("mouse prompt is hidden out of reach", prompt.visible)
+
+	player.global_position = egg_pos + Vector2(120, 0)
+	await frames(3)
+	_click_world(player, egg_pos)
+	await frames(2)
+	check("click out of reach leaves the egg in the nest", nest.egg_count(), 1)
+	check("click out of reach adds no egg", player.inventory.count(EGG), 0)
+
+	player.global_position = egg_pos + Vector2(0, 8)
+	await frames(3)
+	check_true("mouse prompt appears in reach", prompt.visible if prompt != null else false)
+	_click_world(player, egg_pos + Vector2(30, 0))
+	await frames(2)
+	check("missed click leaves the egg", nest.egg_count(), 1)
+	_click_world(player, egg_pos, MOUSE_BUTTON_RIGHT)
+	await frames(2)
+	check("right click leaves the egg", nest.egg_count(), 1)
+	_click_world(player, egg_pos)
+	await frames(2)
+	check("left click collects the egg", player.inventory.count(EGG), 1)
+	check("clicked egg is removed", nest.egg_count(), 0)
+	check_false("mouse prompt hides after the last egg", prompt.visible if prompt != null else true)
 	await frames(0)
 
 
@@ -231,16 +278,23 @@ func _interaction_priority() -> void:
 	chicken.production.elapsed = chicken.production.lay_interval
 	manager.tick(0.01)
 	var egg: Collectable = nest.get_eggs()[0]
-	# Put egg and chicken at the same spot: pickup must win over petting.
-	chicken.global_position = egg.global_position
-	player.global_position = egg.global_position + Vector2(0, 2)
+	var egg_pos := egg.global_position
+	# Put egg and chicken at the same spot: E cares for the chicken, mouse collects the egg.
+	chicken.global_position = egg_pos
+	player.global_position = egg_pos + Vector2(0, 2)
 	await frames(3)
 	tap("interact")
 	await frames(3)
-	check("egg prioritized over chicken care", player.inventory.count(EGG), 1)
-	check("chicken was not petted by that E", chicken.state.petted_today, false)
+	check("E does not collect a mouse-only egg", player.inventory.count(EGG), 0)
+	check("E still pets the overlapping chicken", chicken.state.petted_today, true)
+	_click_world(player, egg_pos)
+	await frames(2)
+	check("mouse click collects the overlapping egg", player.inventory.count(EGG), 1)
 	# Move to a remaining chicken and press E to pet directly, Stardew-style.
 	var target: Chicken = manager.chickens[1]
+	player.global_position = target.global_position + Vector2(120, 0)
+	await frames(3)
+	check_false("far chicken hides its PET and FEED cue", target.prompt_label.visible)
 	player.global_position = target.global_position
 	await frames(3)
 	check_true("nearby chicken shows its PET and FEED cue", target.prompt_label.visible)
@@ -272,6 +326,14 @@ func _interaction_priority() -> void:
 	check_false("out-of-reach pet is refused", manager.apply_care(other, &"pet")["ok"])
 	check_false("removed care action does nothing", manager.apply_care(other, &"rest")["ok"])
 	await frames(0)
+
+
+func _click_world(player: Player, world_pos: Vector2, button: MouseButton = MOUSE_BUTTON_LEFT) -> void:
+	var event := InputEventMouseButton.new()
+	event.button_index = button
+	event.pressed = true
+	event.position = player.get_viewport().get_canvas_transform() * world_pos
+	player._unhandled_input(event)
 
 
 func _glyphs() -> void:

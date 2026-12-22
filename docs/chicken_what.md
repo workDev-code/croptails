@@ -48,8 +48,7 @@ tốc độ và nhịp nghỉ khác nhau; gà tránh chồng lấn và không đ
 nay" – không có panel, không có chỉ số, không trừ điểm, không phạt khi bỏ ngày.
 
 **C. Thu hoạch thành quả.** Mỗi con có chu kỳ đẻ cố định riêng (165–210 giây).
-Khi chín, gà đẻ một quả trứng vào tổ (tối đa 3 quả). Người chơi nhặt trứng bằng
-`E` vào túi đồ. Tổ đầy thì gà chờ ở trạng thái READY và giữ nguyên tiến độ,
+Khi chín, gà đẻ một quả trứng vào tổ (tối đa 3 quả). Người chơi đứng gần tổ rồi click chuột trái lên trứng để nhặt vào túi đồ. Tổ đầy thì gà chờ ở trạng thái READY và giữ nguyên tiến độ,
 không mất trứng.
 
 **D. Quản lý đàn.** Một đàn 12 con dùng chung một tổ có sức chứa hữu hạn, tạo
@@ -79,7 +78,7 @@ không bắt buộc mô phỏng nhu cầu, sức khỏe, quan hệ hay di truy�
 2. Quan sát gà đi lại, nghỉ ngơi; lại gần để thấy prompt **E: PET / F: FEED**.
 3. Vuốt ve (E) / cho ăn (F) mỗi con một lần trong ngày; gà hiện bong bóng phản hồi ngắn.
 4. Theo chu kỳ riêng, gà đẻ trứng vào tổ (nếu tổ còn chỗ).
-5. Người chơi nhặt trứng vào túi đồ.
+5. Người chơi click chuột trái lên trứng để nhặt vào túi đồ.
 6. (Sau MVP) Bán trứng, mở rộng đàn và nối chăm sóc với hiệu quả sản xuất.
 
 ## 6. Phạm vi sản phẩm
@@ -90,7 +89,7 @@ không bắt buộc mô phỏng nhu cầu, sức khỏe, quan hệ hay di truy�
 | Đi lang thang / nghỉ, tốc độ riêng             | Condition (tình trạng sức khỏe)             |
 | Feed / Pet = cờ chăm sóc hằng ngày             | Bond points / Friendship tiers              |
 | Chu kỳ đẻ cố định riêng từng con               | Personality                                 |
-| Tổ chung chứa tối đa 3 trứng, nhặt bằng `E`    | Sản lượng phụ thuộc mức chăm sóc            |
+| Tổ chung chứa tối đa 3 trứng, click chuột trái để nhặt | Sản lượng phụ thuộc mức chăm sóc            |
 | Nối 12 gà vào `Main`, nhặt trứng vào túi đồ   | Hệ thống ngày/đêm, lưu/tải, nhiều tổ, âm thanh |
 
 ## 7. Tiêu chí thành công của MVP
@@ -104,7 +103,7 @@ Chicken MVP được xem là đạt mục tiêu khi:
    bảng thông tin một trang.
 4. Hành vi của gà tạo trải nghiệm quan sát thú vị (tránh chồng lấn, không xuyên
    vật cản).
-5. Vòng thu hoạch trọn vẹn: trứng sinh ra trong tổ → nhặt bằng `E` → vào túi đồ;
+5. Vòng thu hoạch trọn vẹn: trứng sinh ra trong tổ → click chuột trái để nhặt → vào túi đồ;
    tổ đầy không làm mất tiến độ đẻ.
 6. Người chơi có động lực tiếp tục nuôi đàn gà (thể hiện qua trứng/kinh tế).
 

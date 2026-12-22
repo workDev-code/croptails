@@ -177,9 +177,6 @@ func _feed_target() -> void:
 
 
 func _primary_action() -> void:
-	if hovered_nest:
-		collect_one_egg()
-		return
 	if hovered_chicken >= 0:
 		mock.select_chicken(hovered_chicken)
 	trigger_action(&"pet")
@@ -287,7 +284,7 @@ func _draw_yard_frame() -> void:
 func _draw_bottom_bar() -> void:
 	draw_rect(Rect2(0, 331, SCREEN_SIZE.x, 29), COL_BG_2, true)
 	draw_rect(Rect2(0, 331, SCREEN_SIZE.x, 1), COL_BORDER_LO, true)
-	var hint = "CLICK or E pet / F feed / click nest collect / T +30s / SPACE pause / X reset"
+	var hint = "CLICK/E pet / F feed / CLICK egg to collect / T +30s / SPACE pause / X reset"
 	_draw_text(hint, 8, 344, 6, COL_MUTED)
 	_draw_hint_pill(Rect2(446, 336, 34, 18), "T +30s", COL_YELLOW if _pill_hovered(446, 336, 34, 18) else COL_TEXT)
 	_draw_hint_pill(Rect2(486, 336, 80, 18), "PAUSE" if not reduced_motion else "RESUME", COL_MUTED if not reduced_motion else COL_YELLOW)
