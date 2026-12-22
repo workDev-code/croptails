@@ -1,0 +1,16 @@
+[gd_scene format=3 uid="uid://ciyx01n1876bm"]
+
+[ext_resource type="PackedScene" uid="uid://doomo65csffa5" path="res://chicken/scenes/chicken_house.tscn" id="1_house"]
+[ext_resource type="PackedScene" uid="uid://clo8x3sfatevm" path="res://player/scenes/player.tscn" id="2_player"]
+[ext_resource type="PackedScene" path="res://chicken/scenes/chicken_flock.tscn" id="3_flock"]
+
+[node name="TestSceneChickenHouse" type="Node2D" unique_id=214670423]
+
+[node name="ChickenHouse" parent="." unique_id=364160456 instance=ExtResource("1_house")]
+position = Vector2(80, 30)
+
+[node name="ChickenFlock" parent="." unique_id=1023246221 instance=ExtResource("3_flock")]
+position = Vector2(96, 46)
+
+[node name="Player" parent="." unique_id=1200937662 instance=ExtResource("2_player")]
+position = Vector2(152, 170)

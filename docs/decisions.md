@@ -39,7 +39,7 @@ finished during a swing. `physics_update()` additionally cancels a swing whose
 animation was replaced by a looping one, because that never emits
 `animation_finished`.
 
-**Verified by.** `tests/test_chopping.gd` (20 cases), including both switch
+**Verified by.** `world/tests/test_chopping.gd` (20 cases), including both switch
 directions, foreign animation, looping animation and input spam.
 
 ---
@@ -71,7 +71,7 @@ an editor-configured rectangle 24 px forward and 10 px to either side.
 `Sprite2D.offset`. It is arguably cleaner for a top-down game, but it would shift
 every tree already placed in every scene by 16 px.
 
-**Verified by.** `tests/test_stump.gd` "standing tree still blocks" (control) and
+**Verified by.** `world/tests/test_stump.gd` "standing tree still blocks" (control) and
 "player walked over the stump".
 
 ---
@@ -95,7 +95,7 @@ up with the tree's at `y+13`.
 **Rejected alternative.** An `AnimatedSprite2D` with fall frames. No falling-tree
 frames exist in the art, and the log sprite already does the job.
 
-**Verified by.** `tests/test_stump.gd` (17 cases) and `tests/test_world.gd`.
+**Verified by.** `world/tests/test_stump.gd` (17 cases) and `world/tests/test_world.gd`.
 
 ---
 
@@ -122,19 +122,24 @@ consecutive runs of each suite report identical counts.
 
 ---
 
-## D5. Open bug B1 — closing a door on the player
+## D5. Bug B1 (fixed) — closing a door on the player
 
-**Status: KNOWN FAIL.** Recorded in `tests/test_world.gd`.
+**Status: fixed.** Covered by `world/tests/test_world.gd`.
 
-The door re-enables its collision immediately after the closing animation. If the
-player stands in the doorway, they end up inside the `StaticBody2D` and cannot be
-pushed out (measured: player moved 0.00 px, final distance to the door 9 px).
-Rapid `E` presses also toggle `is_open` and `collision.disabled` out of step while
-an animation is running.
+The door used to re-enable its collider immediately when the closing animation
+finished. With the player inside the doorway (measured at `(280, 261)`), the
+re-enabled 16x16 collider left them wedged between the door and the adjacent
+wall: pressing any movement direction left them at x ≈ 273 with no progress.
+Rapid `E` presses also toggled `is_open` and `collision.disabled` out of step
+while an animation was running.
 
-Intended fix (roadmap phase 3): drive the door with an explicit state enum
-(`CLOSED / OPENING / OPEN / CLOSING`), ignore input while transitioning, and
-refuse to close — or eject the player — when they occupy the doorway.
+**Decision.** `Door` now has an explicit `State` enum
+(`CLOSED / OPENING / OPEN / CLOSING`), ignores interact while transitioning,
+and checks the doorway footprint (door rectangle inset by 2 px, mask = Player
+layer) before closing. If the player overlaps it, `close_door()` emits
+`close_blocked` and stays `OPEN`; the collider stays disabled until the player
+steps clear. A player merely touching the closed door from outside still lets it
+close. See D10 for the related map collision fixes.
 
 ---
 
@@ -152,7 +157,7 @@ refuse to close — or eject the player — when they occupy the doorway.
 
 ## D7. Inventory is a plain RefCounted, keyed by StringName
 
-**Status: done.** `scripts/systems/inventory.gd`, covered by `tests/test_inventory.gd`.
+**Status: done.** `common/scripts/inventory.gd`, covered by `common/tests/test_inventory.gd`.
 
 **Decision.** Items are identified by `StringName` and stored in a
 `Dictionary[StringName, int]` inside a `RefCounted`, owned by whoever needs it.
@@ -177,7 +182,7 @@ the item database (step 1.2), keeping this class small enough to stay obviously
 correct. `set_amount()` exists only so a save file can be loaded without a burst
 of `changed` signals.
 
-**Verified by.** 65 assertions in `tests/test_inventory.gd`: accumulation, default
+**Verified by.** 65 assertions in `common/tests/test_inventory.gd`: accumulation, default
 amount, all-or-nothing removal, empty-stack cleanup, stack independence, rejected
 input (`0`, negative, empty id), signal payloads including the `0` on last-item
 removal, `set_amount`, `clear()` emitting once per dropped stack, and
@@ -187,9 +192,9 @@ removal, `set_amount`, `clear()` emitting once per dropped stack, and
 
 ## D8. Item metadata is a Resource, resolved by a lookup table
 
-**Status: done.** `scripts/systems/item_data.gd`, `item_db.gd`, `item_catalog.gd`,
-`resources/items/*.tres`; covered by `tests/test_item_db.gd` and
-`tests/test_item_catalog.gd`.
+**Status: done.** `common/scripts/item_data.gd`, `item_db.gd`, `item_catalog.gd`,
+`common/items/*.tres`; covered by `common/tests/test_item_db.gd` and
+`common/tests/test_item_catalog.gd`.
 
 **Decision.** `Inventory` keeps counts. A separate `ItemDB` maps id -> `ItemData`
 (`Resource`), and each item is one `.tres` file listed by an `ItemCatalog`.
@@ -245,8 +250,8 @@ two documented ones, files on disk match the catalog).
 
 ## D9. Tools panel look: one theme, shared palette, fixed 167x44 size
 
-**Status: done (v2).** `resources/ui/tools_panel.tscn`, `scenes/ui/game_ui_theme.tres`,
-`scripts/ui/tools_panel.gd`; covered by `tests/test_tools_panel.gd` (40 assertions).
+**Status: done (v2).** `ui/scenes/tools_panel.tscn`, `ui/resources/game_ui_theme.tres`,
+`ui/scripts/tools_panel.gd`; covered by `ui/tests/test_tools_panel.gd` (40 assertions).
 v2 adds key labels, a seed count label, a themed divider and an 8 px margin. The
 earlier 162x36 size was replaced because 8 px margins on the 151 px content need 167x44.
 
@@ -286,3 +291,33 @@ an emote sprite sheet, not a font, so it was not used.
 - A visual check of the final look. Screenshots were rendered, but the image viewer
   in this environment could not display them, so the result was checked by pixel
   values only.
+
+---
+
+## D10. Map collision seams were wedging the player
+
+**Status: fixed.** Covered by `world/tests/test_world.gd`.
+
+Three collision shapes on the map could catch the 8 px-wide player circle:
+
+- **Horizontal fence tiles** (`map_fences_tileset.tres`) were a 10 px post plus
+  a 6 px-tall rail, leaving 6 px slits between posts. A player pressing down
+  above the chicken-yard fence at the seam between cells wedged into the slit
+  (y = 282.3 instead of 281.0) and could not slide sideways; sliding diagonally
+  along the farm's top fence stopped dead at the first seam (x = 464).
+- **The house table** (`large_house_tilset.tres`) was three 12x10 tiles with
+  6 px horizontal slits between them, and a small vase collider sat diagonally
+  4x6 px from the table's top-left corner. Sliding left+down along the table top
+  wedged the player at `(273.5, 155)`.
+- **The door** could close on the player — recorded as B1 in D5.
+
+**Decision.** Horizontal fence tiles (atlas columns 1–3 in every row) use a
+single full-cell 16x16 collision polygon; the redundant rail polygon is gone.
+The three table tiles use one continuous 12 px-wide footprint across the full
+height of their cells, and the tiny vase tile (5:0) is walk-through. The door
+fix is in D5.
+
+**Verified by.** `test_world.gd`: fence seam stop at y <= 281.5 and sideways
+slide > 18 px; diagonal fence slide past x = 495 (was 464); table corner slide
+past x < 250, y > 190 (was stuck at 273, 155); table/chair gap still passable;
+door refusal, escape and rapid-press cases all pass with 0 known fails.

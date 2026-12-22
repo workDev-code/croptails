@@ -1,9 +1,0 @@
-[gd_scene format=3 uid="uid://cba22pxeo1qtn"]
-
-[ext_resource type="PackedScene" path="res://scenes/npc/chicken_flock.tscn" id="2_flock"]
-
-[node name="TestSceneChickenArea" type="Node2D" unique_id=1374541012]
-
-[node name="ChickenFlock" parent="." instance=ExtResource("2_flock")]
-bounds = Rect2(0, 0, 160, 130)
-

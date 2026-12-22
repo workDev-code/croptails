@@ -3,7 +3,7 @@
 Bộ **preview-only** minh họa Chicken MVP theo phong cách Stardew Valley: sân gà là
 giao diện chính, không có bảng trạng thái bên phải. Toàn bộ là dữ liệu giả lập,
 không nằm trong Main, không preload scene/system gameplay thật. Spec chuẩn nằm ở
-`docs/chicken_features_implemented.md`.
+`docs/specs/chicken.md`.
 
 ## Xem nhanh
 
@@ -16,7 +16,7 @@ không nằm trong Main, không preload scene/system gameplay thật. Spec chu�
 Mở bản tương tác (cửa sổ 1280x720):
 
 ```bash
-godot --path . docs/previews/chicken_features/chicken_features_mock.tscn
+godot --path . tools/previews/chicken_features/chicken_features_mock.tscn
 ```
 
 Trong cửa sổ preview:
@@ -59,20 +59,20 @@ của game (font chỉ có glyph ASCII). Tài liệu và ghi chú duyệt bằng
 - `chicken_mock_model.gd`: dữ liệu 4 con gà mẫu, cờ chăm sóc và đồng hồ giả.
 - `chicken_features_mock.gd`: sân tương tác, nhận chuột/phím và hiệu ứng.
 - `chicken_features_mock.tscn`: scene preview độc lập, không nằm trong Main.
-- `tests/test_chicken_mock_preview.gd` kiểm tra hợp đồng dữ liệu giả lẫn việc các
+- `chicken/tests/test_chicken_mock_preview.gd` kiểm tra hợp đồng dữ liệu giả lẫn việc các
   file preview không tham chiếu đường dẫn system/scene thật.
 
 ## Render lại ảnh
 
 ```bash
-godot --path . --rendering-driver opengl3 --script docs/previews/chicken_features/_render_previews.gd
-python3 docs/previews/chicken_features/make_overview.py
+godot --path . --rendering-driver opengl3 --script tools/previews/chicken_features/_render_previews.gd
+python3 tools/previews/chicken_features/make_overview.py
 ```
 
 Kiểm thử riêng bộ mock:
 
 ```bash
-HOME=$(mktemp -d) godot --headless --path . --script tests/test_chicken_mock_preview.gd
+HOME=$(mktemp -d) godot --headless --path . --script chicken/tests/test_chicken_mock_preview.gd
 ```
 
 Hoặc chạy toàn bộ suite của dự án bằng `bash tests/run_all.sh`.

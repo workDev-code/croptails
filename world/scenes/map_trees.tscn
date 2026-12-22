@@ -1,0 +1,75 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="PackedScene" uid="uid://cs2a3hk7nu825" path="res://world/scenes/tree.tscn" id="1_tree"]
+
+[node name="MapTrees" type="Node2D"]
+y_sort_enabled = true
+
+[node name="Tree" parent="." instance=ExtResource("1_tree")]
+position = Vector2(504, 280)
+
+[node name="Tree2" parent="." instance=ExtResource("1_tree")]
+position = Vector2(536, 280)
+sprite_variant = 1
+
+[node name="Tree3" parent="." instance=ExtResource("1_tree")]
+position = Vector2(216, 88)
+sprite_variant = 1
+
+[node name="Tree4" parent="." instance=ExtResource("1_tree")]
+position = Vector2(264, 88)
+
+[node name="Tree5" parent="." instance=ExtResource("1_tree")]
+position = Vector2(344, 88)
+sprite_variant = 2
+
+[node name="Tree6" parent="." instance=ExtResource("1_tree")]
+position = Vector2(408, 78)
+
+[node name="Tree7" parent="." instance=ExtResource("1_tree")]
+position = Vector2(472, 88)
+sprite_variant = 1
+
+[node name="Tree8" parent="." instance=ExtResource("1_tree")]
+position = Vector2(520, 104)
+
+[node name="Tree9" parent="." instance=ExtResource("1_tree")]
+position = Vector2(536, 104)
+
+[node name="Tree10" parent="." instance=ExtResource("1_tree")]
+position = Vector2(584, 168)
+sprite_variant = 2
+
+[node name="Tree11" parent="." instance=ExtResource("1_tree")]
+position = Vector2(488, 312)
+sprite_variant = 1
+
+[node name="Tree12" parent="." instance=ExtResource("1_tree")]
+position = Vector2(472, 328)
+
+[node name="Tree13" parent="." instance=ExtResource("1_tree")]
+position = Vector2(248, 328)
+sprite_variant = 2
+
+[node name="Tree14" parent="." instance=ExtResource("1_tree")]
+position = Vector2(232, 344)
+
+[node name="Tree15" parent="." instance=ExtResource("1_tree")]
+position = Vector2(168, 280)
+
+[node name="Tree16" parent="." instance=ExtResource("1_tree")]
+position = Vector2(136, 152)
+sprite_variant = 1
+
+[node name="Tree17" parent="." instance=ExtResource("1_tree")]
+position = Vector2(120, 200)
+
+[node name="Tree18" parent="." instance=ExtResource("1_tree")]
+position = Vector2(136, 232)
+sprite_variant = 2
+
+[node name="Tree19" parent="." instance=ExtResource("1_tree")]
+position = Vector2(248, 296)
+
+[node name="Tree20" parent="." instance=ExtResource("1_tree")]
+position = Vector2(424, 120)

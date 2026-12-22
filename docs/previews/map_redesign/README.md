@@ -28,6 +28,6 @@ All images are rendered from the existing game assets; only the layout is new.
 ## Re-render
 
 ```bash
-godot --path . --script docs/previews/map_redesign/render_map_preview.gd
-python3 docs/previews/map_redesign/make_sheets.py
+godot --path . --script tools/previews/map_redesign/render_map_preview.gd
+python3 tools/previews/map_redesign/make_sheets.py
 ```

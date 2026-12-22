@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="ItemData" format=3 uid="uid://brknydvgn4vxv"]
+
+[ext_resource type="Script" uid="uid://jxwq21qvrh4b" path="res://common/scripts/item_data.gd" id="1_item_data"]
+[ext_resource type="Texture2D" uid="uid://dvccb5j7hgqf4" path="res://assets/game/objects/basic_tools_and_meterials.png" id="2_atlas"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_w3n26"]
+atlas = ExtResource("2_atlas")
+region = Rect2(32, 16, 16, 16)
+
+[resource]
+script = ExtResource("1_item_data")
+id = &"wood"
+display_name = "Wood"
+icon = SubResource("AtlasTexture_w3n26")

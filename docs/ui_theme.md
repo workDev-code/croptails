@@ -4,10 +4,10 @@
 
 | Path | Role |
 | --- | --- |
-| `scenes/ui/game_ui_theme.tres` | The shared `Theme`. Colours, borders, fonts, spacing and type variations live here. |
-| `resources/ui/tools_panel.tscn` | The tool panel scene: tool buttons, a divider, seed buttons. Uses `scenes/ui/game_ui_theme.tres`. |
-| `scripts/ui/tools_panel.gd` | Behaviour only: connects buttons to the player and seed state, moves the highlight. |
-| `scenes/world/main.tscn` (`HUD`) | A `CanvasLayer` so the panel stays fixed on screen. |
+| `ui/resources/game_ui_theme.tres` | The shared `Theme`. Colours, borders, fonts, spacing and type variations live here. |
+| `ui/scenes/tools_panel.tscn` | The tool panel scene: tool buttons, a divider, seed buttons. Uses `ui/resources/game_ui_theme.tres`. |
+| `ui/scripts/tools_panel.gd` | Behaviour only: connects buttons to the player and seed state, moves the highlight. |
+| `world/scenes/main.tscn` (`HUD`) | A `CanvasLayer` so the panel stays fixed on screen. |
 
 ## Tools panel
 
@@ -69,7 +69,7 @@ inventory (no caller yet, so the count stays hidden in game).
 
 ## Changing the look
 
-Edit the theme in the editor (open `scenes/ui/game_ui_theme.tres` in the
+Edit the theme in the editor (open `ui/resources/game_ui_theme.tres` in the
 Inspector, or select the `ToolsPanel` scene and use its Theme property).
 Changes apply to every control that uses the theme, without touching code.
 
@@ -88,7 +88,7 @@ then set `theme_type_variation` in code or in the Inspector.
 
 ## Verification
 
-`tests/test_tools_panel.gd` checks:
+`ui/tests/test_tools_panel.gd` checks:
 
 - the button count and that each button has an icon;
 - the theme resource loads and defines `ToolSlotSelected` and `SeedSlotSelected`;

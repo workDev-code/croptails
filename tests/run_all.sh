@@ -35,7 +35,7 @@ if ! "$GODOT" --headless --path . --import >/dev/null 2>&1; then
 	exit 2
 fi
 
-suites=(tests/test_*.gd)
+mapfile -t suites < <(find . -type f -path '*/tests/test_*.gd' -not -path './.godot/*' -not -path '*/tests/lib/*' | sed 's#^\./##' | sort)
 total_pass=0
 total_fail=0
 total_known=0

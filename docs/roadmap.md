@@ -28,18 +28,18 @@ and exits 0; the same holds on a copy with no `.godot/` cache.
 
 ## Phase 1 — Crop loop `[~]`  ← core of the game
 
-- [x] Minimal inventory: `StringName -> count` map with a `changed` signal (`scripts/systems/inventory.gd`, 65 assertions)
+- [x] Minimal inventory: `StringName -> count` map with a `changed` signal (`common/scripts/inventory.gd`, 65 assertions)
 - [x] Item database: id to name, icon, category (`ItemData` + `.tres` catalog; 160 assertions)
 - [x] Crop data resource: growth stages and timing (`CropData` + `CropDB`; `is_valid()` vs `is_plantable()`; 41 + 126 assertions)
-- [x] Standalone crop test room: `scenes/test/test_scene_crop.tscn` (visual data browser; 120 assertions)
+- [x] Standalone crop test room: `crops/tests/fixtures/test_scene_crop.tscn` (visual data browser; 120 assertions)
 - [x] Crop growth system: `CropInstance` + `CropGrowthSystem` (stages, water 2x/20s, pause, time scale, offline cap 8h; 116 + 74 assertions)
-- [x] Growth test room: `scenes/test/test_scene_crop_growth.tscn`
+- [x] Growth test room: `crops/tests/fixtures/test_scene_crop_growth.tscn`
 - [x] `CropPlot`: `EMPTY -> TILLED -> SEEDED -> READY` (soil state; growth stays in CropInstance)
 - [x] Gameplay test room with the shipped Player: hoe, sow, water, harvest (111 assertions)
 - [x] Terrain reuse: grass + dirt autotiles from `game_tile_set.tres`; farm owns the layers, plots only report state
-- [x] Extract reusable `scenes/farm/farm.tscn` (+ `farm.gd`); test room and Main instance the same scene; 10-check `tests/test_farm_scene.gd`
+- [x] Extract reusable `farm/scenes/farm.tscn` (+ `farm.gd`); test room and Main instance the same scene; 10-check `farm/tests/test_farm_scene.gd`
 - [x] Instance Farm in Main without double terrain (island grass vs baked farm grass)
-- [x] CropPlot is one reusable scene (`scenes/objects/crop_plot.tscn`); farms instance it instead of pasting sprite/collision/interactable per plot
+- [x] CropPlot is one reusable scene (`crops/scenes/crop_plot.tscn`); farms instance it instead of pasting sprite/collision/interactable per plot
 - [ ] Refactor `tool.gd` target lookup (duck-typed `get_target_position()` / `hit()`)
 - [x] Tilling works: hoe changes soil tile (Main and test room, via CropPlot)
 - [x] Planting: seed item places a crop on a tilled plot (Main and test room; seed cost not charged)

@@ -1,0 +1,19 @@
+[gd_scene format=3 uid="uid://chvynwyckeklj"]
+
+[ext_resource type="PackedScene" uid="uid://clo8x3sfatevm" path="res://player/scenes/player.tscn" id="1_player"]
+[ext_resource type="PackedScene" uid="uid://cs2a3hk7nu825" path="res://world/scenes/tree.tscn" id="2_tree"]
+[ext_resource type="PackedScene" uid="uid://cmh6kv8pijojt" path="res://world/scenes/rock.tscn" id="3_rock"]
+
+[node name="TestSceneRock" type="Node2D" unique_id=87636612]
+
+[node name="Player" parent="." unique_id=909526497 instance=ExtResource("1_player")]
+position = Vector2(240, 110)
+
+[node name="Tree" parent="." unique_id=972902584 instance=ExtResource("2_tree")]
+position = Vector2(218, 110)
+
+[node name="Rock" parent="." unique_id=1000000001 instance=ExtResource("3_rock")]
+position = Vector2(278, 110)
+
+[node name="Rock2" parent="." unique_id=966537895 instance=ExtResource("3_rock")]
+position = Vector2(279, 135)

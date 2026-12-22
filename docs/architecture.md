@@ -3,7 +3,7 @@
 ## Overview
 
 ```
-Main (scenes/world/main.tscn)
+Main (world/scenes/main.tscn)
 ├── Island                 terrain, reused by any world scene
 │   └── GameTileMap
 │       ├── Water          full-map base layer
@@ -43,7 +43,7 @@ Player
 
 ## Interactables
 
-`scenes/components/interactable.tscn` is a reusable `Area2D` component. It emits
+`common/scenes/interactable.tscn` is a reusable `Area2D` component. It emits
 `player_entered`, `player_exited` and `interacted`, and by default adds itself
 to the `interactable` group. `Player.try_interact()` iterates that group and calls
 `interact()` on the first area that overlaps the player.
@@ -53,7 +53,7 @@ reports proximity and intent.
 
 ## Ground pickups
 
-`scenes/objects/collectable.tscn` is a stack on the ground. Set its `item` to an
+`world/scenes/collectable.tscn` is a stack on the ground. Set its `item` to an
 `ItemData` resource (which supplies the ID and sprite) and set `amount` in the
 Inspector. The scene reuses `Interactable` and is collected with **E**, not by
 walking over it. `Player.receive_item()` adds to that player's Inventory; any
@@ -112,7 +112,7 @@ layer 4, and connect its signal to that object's own damage handler.
 
 ## Inventory
 
-`scripts/systems/inventory.gd` is a `RefCounted` id -> count store. It is a plain
+`common/scripts/inventory.gd` is a `RefCounted` id -> count store. It is a plain
 data structure with one signal, no scene and no autoload.
 
 ```
@@ -153,7 +153,7 @@ ItemCatalog (Resource)     the explicit list of ItemData the build ships
 ```
 
 ```
-resources/items/
+common/items/
 ├── item_catalog.tres      loads every item below
 ├── wood.tres              one ItemData per file
 ├── stone.tres
@@ -170,7 +170,7 @@ Rules that matter:
 - **Icons are `AtlasTexture`s into a shared sheet.** The art packs are atlases, so
   cutting every icon into its own PNG would duplicate the same pixels many times.
   The region is measured from the actual pixels, and
-  `tests/test_item_catalog.gd` asserts each region lies inside its atlas —
+  `common/tests/test_item_catalog.gd` asserts each region lies inside its atlas —
   an out-of-bounds region draws nothing and looks exactly like "forgot the icon".
 - **A missing icon is allowed and explicit.** A record may leave `icon = null`;
   the integration test then expects that id in its `ICONS_PENDING` list, so
@@ -207,26 +207,26 @@ array. The cost is that a hand-written `.tres` has two traps, both already handl
 Crops are content: adding one is a folder and a catalog entry, no code change.
 
 ```
-resources/crops/
+crops/resources/
 ├── crop_catalog.tres          loads every crop below
 ├── wheat/wheat.tres           one folder per crop, one CropData per folder
 └── eggplant/eggplant.tres
 
-scripts/systems/
+crops/scripts/
 ├── crop_data.gd               CropData (Resource)  - what one crop *is*
 ├── crop_catalog.gd            CropCatalog (Resource)
 └── crop_db.gd                 CropDB (RefCounted)  - id -> CropData
 ```
 
 **The convention: one crop = one folder = one CropData**, file named after the
-folder, and nothing else in `resources/crops/` but `crop_catalog.tres`.
-`tests/test_crop_catalog.gd` enforces all three. A `git`-invisible empty folder
+folder, and nothing else in `crops/resources/` but `crop_catalog.tres`.
+`crops/tests/test_crop_catalog.gd` enforces all three. A `git`-invisible empty folder
 is also a failure, because the roster would shrink silently on a fresh clone.
 
 `CropData` and `ItemData` are *different types in different folders*: a crop
-describes growth, an item describes a bag slot. `resources/crops/` therefore
+describes growth, an item describes a bag slot. `crops/resources/` therefore
 never holds an `ItemData`, and the seeds and produce that a crop links to live
-in `resources/items/` like every other item.
+in `common/items/` like every other item.
 
 ### `is_valid()` vs `is_plantable()`
 
@@ -241,7 +241,7 @@ Both questions are needed even though every shipped crop currently answers
 "yes" to both. The distinction exists so an art-pending crop can be registered
 - real seed/harvest items, real timings - while a plot still refuses to start on
 it. Folding them into one predicate would either hide such a record or crash a
-plot. `tests/test_crop_data.gd` pins the split with in-memory records, so the
+plot. `crops/tests/test_crop_data.gd` pins the split with in-memory records, so the
 contract stays tested without shipping a placeholder crop.
 
 `stages = []` is the shape of that state, and it is only allowed when
@@ -285,25 +285,25 @@ correctly sized region on the wrong crop's row.
 
 ## CropPlot
 
-`scripts/objects/crop_plot.gd` owns the SOIL *state*. Growth stays in
+`crops/scripts/crop_plot.gd` owns the SOIL *state*. Growth stays in
 `CropInstance` and the clock stays in `CropGrowthSystem`; the plot never ticks a
 crop itself, so the game still has exactly one growth clock.
 
 **The plot subtree is one scene, instanced once per plot.**
-`scenes/objects/crop_plot.tscn` declares the whole node:
+`crops/scenes/crop_plot.tscn` declares the whole node:
 
 ```
 CropPlot (Area2D, CropPlot script)
 ├── CropSprite             Sprite2D, hidden until planted
 ├── CollisionShape2D       16x16 soil footprint
-└── InteractableComponent  instance of scenes/components/interactable.tscn
+└── InteractableComponent  instance of common/scenes/interactable.tscn
 ```
 
-`scenes/farm/farm.tscn` places six of them under `Plots`, each as
+`farm/scenes/farm.tscn` places six of them under `Plots`, each as
 `instance=ExtResource(...)` plus a `position`. No scene lists `CropSprite`,
 `CollisionShape2D` or `InteractableComponent` under a plot again: adding a node
 to a plot (a picker cursor, a highlight, a new collision layer) is a one-file
-change, and every plot gets it. A test in `tests/test_farm_scene.gd` asserts
+change, and every plot gets it. A test in `farm/tests/test_farm_scene.gd` asserts
 both the instance path and that `farm.tscn` contains no pasted plot children.
 
 **The plot does not draw its own soil.** It exposes `set_dirt_painter(callable)`
@@ -346,7 +346,7 @@ test asserts that facing away aims at nothing.
 
 ## Farm scene
 
-`scenes/farm/farm.tscn` is the reusable farm world; `scripts/gameplay/farm.gd`
+`farm/scenes/farm.tscn` is the reusable farm world; `farm/scripts/farm.gd`
 is its coordinator. The same scene is instanced by the main world
 and by the gameplay test room, so there is one farming implementation, not two.
 
@@ -354,7 +354,7 @@ and by the gameplay test room, so there is one farming implementation, not two.
 Farm (Node2D, farm.gd)
 ├── DirtLayer    TileMapLayer, empty until a plot is tilled
 ├── Plots (Node2D)
-│   ├── Plot0    instance of scenes/objects/crop_plot.tscn
+│   ├── Plot0    instance of crops/scenes/crop_plot.tscn
 │   └── ... Plot5 same scene, different position
 ├── FarmBorder   Line2D
 └── FarmSign     Label
@@ -370,7 +370,7 @@ Farm (Node2D, farm.gd)
   on the `Farm` root script instead, which keeps one node instead of an empty
   pass-through. Behaviour is identical.
 - **One plot definition.** Every plot is an instance of
-  `scenes/objects/crop_plot.tscn` (`Area2D` + `CropSprite` + `CollisionShape2D`
+  `crops/scenes/crop_plot.tscn` (`Area2D` + `CropSprite` + `CollisionShape2D`
   16x16 + `InteractableComponent` with a radius-12 area), so a fix to a plot
   happens in exactly one file.
 
@@ -394,14 +394,14 @@ and it never creates a `TileMapLayer` — terrain is declared, not built.
 
 ### Main world integration
 
-`scenes/world/main.tscn` is a thin composition root: `Island` owns natural
+`world/scenes/main.tscn` is a thin composition root: `Island` owns natural
 terrain (`Water`, `Grass`, `Paths`, `Decor`), while `Farmstead` owns built and
 farm elements including `Farm`, `Fences`, `LargeHouse`, `Nest`, `ChickenCoop`
 and `ChickenFlock`. Farm's six plots align with the island's 16px grass grid;
 `Farm` contains no grass layer, and its `DirtLayer` paints only tilled cells
 above `Island/Grass` and below actors. Farm converts world positions to
 DirtLayer-local cells for both soil painting and aiming. `Fences` uses
-`tilesets/map_fences_tileset.tres` with a Ground physics layer: every fence
+`world/tilesets/map_fences_tileset.tres` with a Ground physics layer: every fence
 tile carries collision while the empty gate gaps remain passable.
 
 The Main controller listens for the player's completed hoe and watering-can
@@ -414,22 +414,22 @@ without modifying Inventory.
 
 ## Crop gameplay test room
 
-`scenes/test/test_scene_crop_gameplay.tscn` is the first scene where the shipped
-`scenes/player/player.tscn` interacts with crops in a standalone room. The debug glue in
-`scripts/debug/crop_gameplay_room.gd` still applies hoe and watering effects
+`crops/tests/fixtures/test_scene_crop_gameplay.tscn` is the first scene where the shipped
+`player/scenes/player.tscn` interacts with crops in a standalone room. The debug glue in
+`crops/tests/fixtures/crop_gameplay_room.gd` still applies hoe and watering effects
 on `use_tool` directly and exposes test hooks. Unlike Main, it does not wait
 for the swing animation before applying them.
 
 - Tool choice is read from `Player.selected_tool`, which is exactly what the
   real `1`/`2`/`3` handlers set; the room adds no input layer.
 - Facing comes from `Player.facing`, set by the real movement code.
-- The growth clock and soil layer live in `scenes/farm/farm.tscn` (`Farm`),
+- The growth clock and soil layer live in `farm/scenes/farm.tscn` (`Farm`),
   which the room instances as a child. The room only reaches the farm through
   its API (`till`, `plant`, `water`, `harvest`, `tick`); it owns no
   `CropGrowthSystem` and no `TileMapLayer`.
 - `Farm` resolves only `DirtLayer` (empty until tilled); it has no grass layer.
   Natural grass remains on `Island/GameTileMap/Grass` in the main world.
-  Autotile rules come from `tilesets/game_tile_set.tres`: Grass is terrain 0
+  Autotile rules come from `world/tilesets/game_tile_set.tres`: Grass is terrain 0
   for the island, Dirt is terrain 1 for tilled farm cells.
 - `E` is state-driven: ripe → harvest, tilled → sow, empty → hint, growing →
   wait.
@@ -455,7 +455,7 @@ tree.
   debug "make it fast" knob scales crop-time, not wall time.
 - Overshoot across a stage boundary is **carried into the next stage**, which is
   what makes `advance(56)` and 560 × `advance(0.1)` produce the same result.
-  `tests/test_crop_growth.gd` asserts that equivalence.
+  `crops/tests/test_crop_growth.gd` asserts that equivalence.
 - `remaining_seconds()` replays the same rules in advance, so the number on
   screen equals the seconds actually waited. Asserted at several prefixes,
   watered and dry.
@@ -477,7 +477,7 @@ exists yet and the app does not yet capture a timestamp on exit.
 
 ### Growth test room
 
-`scenes/test/test_scene_crop_growth.tscn` renders one card per planted crop with
+`crops/tests/fixtures/test_scene_crop_growth.tscn` renders one card per planted crop with
 sprite, stage, progress bar, speed, water status and remaining time, plus plant /
 water / harvest / pause / time-scale / offline controls generated from `CropDB`.
 
@@ -491,7 +491,7 @@ Two implementation details the scene test pins down:
 
 ## Crop test room
 
-`scenes/test/test_scene_crop.tscn` (+ `scripts/debug/crop_test_room.gd`) is a
+`crops/tests/fixtures/test_scene_crop.tscn` (+ `crops/tests/fixtures/crop_test_room.gd`) is a
 standalone visual browser for the crop data layer, built because a data model
 that has only ever been asserted on is not the same as one that has been *seen*.
 
@@ -506,7 +506,7 @@ that has only ever been asserted on is not the same as one that has been *seen*.
   shipped crop is in that state today.
 - No planting, watering, growth, harvest or inventory. It is a viewer.
 
-`tests/test_crop_room.gd` is the machine half. It instantiates the real scene
+`crops/tests/test_crop_room.gd` is the machine half. It instantiates the real scene
 and asserts the screen matches the catalogs: every crop card drawn, every stage
 `TextureRect` pointing at the data's own `Texture2D` and rasterising visible
 pixels, icons matching `ItemData.icon`, and the layout fitting the 640x360
@@ -531,7 +531,7 @@ that "just works" everywhere.
 | --- | --- | --- |
 | 1 | Ground | `large_house_tilset` walls and furniture, trees |
 
-`tilesets/game_tile_set.tres` currently has **no** physics layer, so water and
+`world/tilesets/game_tile_set.tres` currently has **no** physics layer, so water and
 grass do not collide with anything. The player walks over water. This is known
 and deferred (see roadmap phase 3).
 

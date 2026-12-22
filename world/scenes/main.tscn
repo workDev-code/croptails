@@ -1,0 +1,31 @@
+[gd_scene format=3 uid="uid://c5ju7tgikutwh"]
+
+[ext_resource type="PackedScene" path="res://world/scenes/island.tscn" id="1_island"]
+[ext_resource type="PackedScene" uid="uid://clo8x3sfatevm" path="res://player/scenes/player.tscn" id="2_player"]
+[ext_resource type="PackedScene" uid="uid://c1dwt07j7mxjg" path="res://farm/scenes/farmstead.tscn" id="3_farmstead"]
+[ext_resource type="PackedScene" path="res://world/scenes/map_trees.tscn" id="4_trees"]
+[ext_resource type="Script" uid="uid://bk3gp3iy540yf" path="res://world/scripts/main.gd" id="5_main"]
+[ext_resource type="PackedScene" uid="uid://cmcu2dhlreaay" path="res://ui/scenes/tools_panel.tscn" id="6_tools"]
+[ext_resource type="Script" uid="uid://dwaofdk6785yb" path="res://chicken/scripts/chicken_manager.gd" id="8_chicken_manager"]
+
+[node name="Main" type="Node2D" unique_id=1696497531]
+script = ExtResource("5_main")
+
+[node name="Island" parent="." unique_id=991450568 instance=ExtResource("1_island")]
+
+[node name="YSort" type="Node2D" parent="." unique_id=110543008]
+y_sort_enabled = true
+
+[node name="Player" parent="YSort" unique_id=1654357115 instance=ExtResource("2_player")]
+position = Vector2(352, 280)
+
+[node name="MapTrees" parent="YSort" unique_id=1263973880 instance=ExtResource("4_trees")]
+
+[node name="Farmstead" parent="YSort" unique_id=998775211 instance=ExtResource("3_farmstead")]
+
+[node name="HUD" type="CanvasLayer" parent="." unique_id=719718076]
+
+[node name="ToolsPanel" parent="HUD" unique_id=1404321154 instance=ExtResource("6_tools")]
+
+[node name="ChickenManager" type="Node" parent="." unique_id=1145888145]
+script = ExtResource("8_chicken_manager")
