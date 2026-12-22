@@ -5,6 +5,8 @@ extends CharacterBody2D
 signal farming_tool_used(tool: PlayerConstants.Tool, direction: Vector2i)
 ## Fallback for world interactions that don't use an overlapping Area2D.
 signal interaction_unhandled
+## Emitted after E activates a specific overlap target.
+signal interaction_resolved(interactable: Interactable)
 ## Emitted when the selected tool actually changes (not on re-select).
 signal tool_changed(tool: PlayerConstants.Tool)
 
@@ -117,12 +119,30 @@ func receive_item(item_id: StringName, amount: int) -> int:
 
 
 func try_interact() -> void:
+	var candidates: Array[Interactable] = []
 	for node in get_tree().get_nodes_in_group("interactable"):
 		var interactable := node as Interactable
 		if interactable != null and interactable.overlaps_body(self):
-			interactable.interact(self)
-			return
-	interaction_unhandled.emit()
+			candidates.append(interactable)
+	if candidates.is_empty():
+		interaction_unhandled.emit()
+		return
+	candidates.sort_custom(_is_higher_interaction_priority)
+	var chosen := candidates[0]
+	chosen.interact(self)
+	interaction_resolved.emit(chosen)
+
+
+## Priority first, nearest second. Kept deterministic so egg pickups (10) always
+## beat chicken care (1) even when the player is standing on both.
+func _is_higher_interaction_priority(a: Interactable, b: Interactable) -> bool:
+	if a.interaction_priority != b.interaction_priority:
+		return a.interaction_priority > b.interaction_priority
+	var da := a.interaction_position().distance_squared_to(global_position)
+	var db := b.interaction_position().distance_squared_to(global_position)
+	if not is_equal_approx(da, db):
+		return da < db
+	return a.get_instance_id() < b.get_instance_id()
 
 
 func _ready() -> void:

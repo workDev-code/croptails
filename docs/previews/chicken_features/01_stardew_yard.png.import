@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://4nl7inmv5m7h"
-path="res://.godot/imported/01_needs_condition.png-a8fa1b16db8b5cb8d2fb2db2f45d2bf2.ctex"
+uid="uid://br6et2xrd7bh3"
+path="res://.godot/imported/01_stardew_yard.png-f07ffd7fe6f6c6c155eb3f8815793c7a.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://docs/previews/chicken_features/01_needs_condition.png"
-dest_files=["res://.godot/imported/01_needs_condition.png-a8fa1b16db8b5cb8d2fb2db2f45d2bf2.ctex"]
+source_file="res://docs/previews/chicken_features/01_stardew_yard.png"
+dest_files=["res://.godot/imported/01_stardew_yard.png-f07ffd7fe6f6c6c155eb3f8815793c7a.ctex"]
 
 [params]
 

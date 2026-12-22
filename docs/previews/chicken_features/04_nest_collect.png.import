@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bd2ovum3msxfq"
-path="res://.godot/imported/02_care_interaction.png-33c3cd5a842899d395a0ea37107cd2d1.ctex"
+uid="uid://brrgxywdqe7nq"
+path="res://.godot/imported/04_nest_collect.png-e179f479cec3250ff8c50a4e381f8847.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://docs/previews/chicken_features/02_care_interaction.png"
-dest_files=["res://.godot/imported/02_care_interaction.png-33c3cd5a842899d395a0ea37107cd2d1.ctex"]
+source_file="res://docs/previews/chicken_features/04_nest_collect.png"
+dest_files=["res://.godot/imported/04_nest_collect.png-e179f479cec3250ff8c50a4e381f8847.ctex"]
 
 [params]
 

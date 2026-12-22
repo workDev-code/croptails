@@ -1,5 +1,11 @@
 # Chicken – Trạng thái & khung tính năng tiếp theo
 
+> **Trạng thái:** tài liệu này là ghi chú thiết kế ban đầu của khung skeleton.
+> Chicken MVP hiện tại đã chuyển sang quyết định **A — Stardew Valley đơn giản**:
+> đã bỏ Needs, Condition, Friendship/Bond và Personality; chỉ giữ Feed/Pet
+> (cờ Today's care), Production và Nest. Spec chuẩn nằm ở
+> `docs/chicken_features_implemented.md`.
+
 Tài liệu này chốt hiện trạng hệ thống gà sau phần Life Behavior và mô tả khung
 triển khai cho các tính năng còn lại trong `docs/chicken_what.md`.
 
@@ -23,7 +29,7 @@ gà trong Main** và **chưa tự động đẻ trứng**.
 
 | File | Vai trò | Phần đã thật / phần còn để trống |
 | --- | --- | --- |
-| `scripts/npc/chicken_state.gd` | Dữ liệu một cá thể: id, tên, tính cách, needs, condition, friendship | Lưu/clamp/serialize hoạt động; chưa có công thức tăng/giảm needs hay điều kiện |
+| `scripts/npc/chicken_state.gd` | Dữ liệu một cá thể: id, tên, cờ `fed_today` / `petted_today` | Lưu/serialize hoạt động; Needs/Condition/Friendship/Personality đã bỏ |
 | `scripts/systems/chicken_production.gd` | Đồng hồ sản xuất thuần cho một con | `advance`, `is_ready`, `take_egg`, serialize hoạt động; khoảng `120s` chỉ là placeholder; chưa được tick |
 | `scripts/objects/chicken_nest.gd` | Tổ đẻ giữ trứng dạng `Collectable` | `lay_egg` tạo trứng thật, giới hạn sức chứa, nhặt bằng E vào Inventory; chưa có ai gọi `lay_egg` tự động |
 | `scenes/objects/chicken_nest.tscn` | Scene tổ gà, dùng lại atlas `egg_and_nest.png` | `Farmstead/Nest` đã đổi sang instance của scene này, giữ nguyên vị trí/hình ảnh |
@@ -34,7 +40,7 @@ gà trong Main** và **chưa tự động đẻ trứng**.
 
 ```
 Chicken.state (ChickenState)
-  └─ Needs / Care / Friendship systems đọc-ghi needs, condition, friendship
+  └─ Care system đặt cờ fed_today / petted_today (không có chỉ số)
 
 Chicken.production (ChickenProduction)
   └─ controller kiểm tra is_ready()
@@ -66,30 +72,27 @@ Nguyên tắc:
 - Test: mô phỏng thời gian, tổ đầy không mất trứng, nhặt trứng xong gà tiếp tục
   đẻ, chạy 12 con không lỗi.
 
-### Bước 2: Needs & Condition
+### Bước 2: Needs & Condition (đã bỏ khỏi MVP)
 
-- Chốt danh sách nhu cầu MVP (ví dụ đói / mệt / bẩn — hiện `needs` để dạng
-  dictionary để chưa khóa cứng).
-- Viết hệ thống tick nhu cầu theo thời gian và quy tắc suy ra `condition`.
-- Condition ảnh hưởng tốc độ sản xuất qua tham số `rate` của
-  `ChickenProduction.advance()`.
-- Thêm phản hồi nhìn thấy được (debug overlay trước, animation/sprite sau).
+- Quyết định A đã loại bỏ Needs (Fullness / Energy / Cleanliness), Condition và
+  mọi hệ số sản xuất theo chăm sóc.
+- `chicken_needs_system.gd` đã bị xóa; `ChickenState` chỉ còn id, tên và cờ
+  chăm sóc đơn giản.
+- Production chỉ cộng thời gian thực vào đồng hồ đẻ cố định của từng gà.
 
-### Bước 3: Player Interaction & Care
+### Bước 3: Player Interaction & Care (đã triển khai dạng đơn giản)
 
-- Chốt hành động chăm sóc (cho ăn, vuốt ve, dọn dẹp...).
-- Dùng lại `Interactable`; gắn vùng tương tác cho gà hoặc điểm chăm sóc khi đã
-  có thiết kế UI/prompt.
-- Lưu ý: `Player.try_interact()` hiện chọn Interactable đầu tiên chồng lấn. Khi
-  thêm tương tác cho gà, cần kiểm tra để trứng/tổ vẫn nhặt được ổn định.
-- Hành động chăm sóc cập nhật `state.adjust_need()`, `state.set_condition()`,
-  `state.add_friendship()`.
+- Chỉ còn hai hành động: **Feed** và **Pet**.
+- Mỗi hành động đặt cờ `fed_today` / `petted_today`, một lần mỗi ngày; không có
+  chỉ số, không phạt, không ảnh hưởng sản lượng.
+- `Interactable` ưu tiên trứng cao hơn gà để `E` vẫn nhặt trứng ổn định.
+- Chăm sóc trực tiếp ngoài sân: E vuốt ve, F cho ăn gà gần nhất trong tầm `CARE_REACH`; không có panel.
 
-### Bước 4: Friendship & Personality
+### Bước 4: Friendship & Personality (đã bỏ khỏi MVP)
 
-- Chốt hiệu ứng của friendship và các tính cách `CALM / CURIOUS / ACTIVE`.
-- Công thức hiệu ứng nằm ở system/care, không nhét vào `Chicken`.
-- Có thể tác động tốc độ đẻ, khoảng nghỉ, phản ứng khi người chơi lại gần.
+- Quyết định A đã loại bỏ Bond points, Friendship tiers và Personality.
+- Hành vi đi lại/nghỉ ngơi của gà giữ nguyên với tốc độ/thời gian nghỉ ngẫu nhiên,
+  không còn scale theo tính cách.
 
 ### Bước 5: Hành vi quanh chuồng
 
@@ -104,7 +107,7 @@ Nguyên tắc:
   hiện chỉ đảm bảo duy nhất trong một đàn.
 - Lưu `state.to_dictionary()`, `production.to_dictionary()` và danh sách trứng
   trong tổ.
-- Làm panel trạng thái từng con sau khi các giá trị và hành động đã chốt.
+- Không làm panel trạng thái: phong cách Stardew dùng prompt và bong bóng ngắn ngoài sân.
 
 ## 5. Kiểm thử
 

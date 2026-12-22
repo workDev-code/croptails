@@ -15,6 +15,10 @@ extends CharacterBody2D
 
 const ChickenStateScript := preload("res://scripts/npc/chicken_state.gd")
 const ChickenProductionScript := preload("res://scripts/systems/chicken_production.gd")
+const ChickenRulesScript := preload("res://scripts/systems/chicken_rules.gd")
+
+## Emitted when the player presses the shared E interaction on this chicken.
+signal interacted(player: Node2D)
 
 enum Facing { DOWN, UP, LEFT, RIGHT }
 enum Mode { PAUSE, MOVE }
@@ -59,31 +63,93 @@ var clamp_count: int = 0
 ## Optional player-facing name. Empty means use the scene node name for now.
 @export var chicken_name: String = ""
 
-## Per-chicken identity, needs, condition and friendship. Systems read and
-## mutate this object; Chicken itself does not simulate those values yet.
+## Per-chicken identity and simple daily care flags.
 var state: ChickenStateScript = ChickenStateScript.new()
-## Per-chicken laying clock. It is attached but not ticked until a production
-## controller connects it to a nest.
+## Per-chicken fixed laying clock, ticked by ChickenManager.
 var production: ChickenProductionScript = ChickenProductionScript.new()
 
 @onready var animated_sprite: AnimatedSprite2D = $AnimatedSprite2D
+@onready var interactable: Interactable = get_node_or_null("InteractableComponent") as Interactable
+@onready var prompt_label: Label = get_node_or_null("Prompt") as Label
+@onready var feedback_label: Label = get_node_or_null("Feedback") as Label
+
+var _player_in_range: bool = false
+var _feedback_time: float = 0.0
 
 
 func _ready() -> void:
 	add_to_group("chicken")
-	state.chicken_id = chicken_id if chicken_id != &"" else StringName(name)
+	_apply_roster_identity()
+	if state.chicken_id == &"":
+		state.chicken_id = chicken_id if chicken_id != &"" else StringName(name)
 	var trimmed_name := chicken_name.strip_edges()
-	state.display_name = trimmed_name if not trimmed_name.is_empty() else String(name)
+	if state.display_name.is_empty():
+		state.display_name = trimmed_name if not trimmed_name.is_empty() else String(name)
 	rng.randomize()
-	speed = rng.randf_range(SPEED_RANGE.x, SPEED_RANGE.y)
+	var rolled_speed := rng.randf_range(SPEED_RANGE.x, SPEED_RANGE.y)
+	# Vector2 stores 32-bit components; quantize once so velocity.length() and
+	# speed compare identically for this chicken.
+	speed = Vector2(rolled_speed, 0.0).x
 	pause_duration = _roll_pause_duration()
 	area = get_parent() as ChickenArea
 	if area == null:
 		push_warning("Chicken '%s' is not under a ChickenArea; it will wander unleashed." % name)
+	if interactable != null:
+		interactable.interacted.connect(_on_interacted)
+		interactable.player_entered.connect(_on_player_entered)
+		interactable.player_exited.connect(_on_player_exited)
 	start_pausing()
+	_update_prompt()
+
+
+## Applies the stable twelve-bird roster when the scene has not supplied its
+## own identity/state. Explicit chicken_id/chicken_name exports still win.
+func _apply_roster_identity() -> void:
+	var roster_index := ChickenRulesScript.roster_index_for_node(String(name))
+	if roster_index < 0:
+		return
+	var entry: Dictionary = ChickenRulesScript.roster_entry(roster_index)
+	if state.chicken_id == &"":
+		state.chicken_id = chicken_id if chicken_id != &"" else StringName(str(entry["id"]))
+	if state.display_name.is_empty() and chicken_name.is_empty():
+		state.display_name = str(entry["name"])
+	if is_equal_approx(production.lay_interval, ChickenProductionScript.DEFAULT_LAY_INTERVAL):
+		production.set_interval(float(entry["lay_interval"]))
+
+
+func _on_interacted(player: Node2D) -> void:
+	interacted.emit(player)
+
+
+func _on_player_entered(_player: Node2D) -> void:
+	_player_in_range = true
+	_update_prompt()
+
+
+func _on_player_exited(_player: Node2D) -> void:
+	_player_in_range = false
+	_update_prompt()
+
+
+func _update_prompt() -> void:
+	if prompt_label != null:
+		prompt_label.visible = _player_in_range
+
+
+## Shows a short Stardew-style bubble above this chicken after care.
+func show_care_feedback(message: String) -> void:
+	if feedback_label == null:
+		return
+	feedback_label.text = message
+	feedback_label.visible = not message.is_empty()
+	_feedback_time = 1.8 if not message.is_empty() else 0.0
 
 
 func _physics_process(delta: float) -> void:
+	if _feedback_time > 0.0:
+		_feedback_time = maxf(0.0, _feedback_time - delta)
+		if _feedback_time <= 0.0 and feedback_label != null:
+			feedback_label.visible = false
 	time_left -= delta
 	match mode:
 		Mode.PAUSE:
@@ -153,7 +219,7 @@ func start_moving(direction: Vector2) -> void:
 
 
 func _roll_pause_duration() -> Vector2:
-	var centre := rng.randf_range(PAUSE_RANGE.x + 0.5, PAUSE_RANGE.y - 0.5)
+	var centre := clampf(rng.randf_range(PAUSE_RANGE.x + 0.5, PAUSE_RANGE.y - 0.5), PAUSE_RANGE.x + 0.2, PAUSE_RANGE.y - 0.2)
 	var half := rng.randf_range(0.2, 0.8)
 	return Vector2(maxf(PAUSE_RANGE.x, centre - half), minf(PAUSE_RANGE.y, centre + half))
 

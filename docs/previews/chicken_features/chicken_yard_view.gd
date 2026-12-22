@@ -214,17 +214,15 @@ func _draw_nest() -> void:
 		var off: Vector2 = egg_offsets[i]
 		draw_texture_rect(TEX_EGG, Rect2(NEST_CENTER.x + off.x - 8, NEST_CENTER.y + off.y - 8, 18, 18), false)
 
-	if preview.current_tab == 3:
-		if mock.eggs_waiting > 0:
-			var label := "E: COLLECT"
-			var label_w := FONT.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, 7).x + 10.0
-			var plate := Rect2(round(NEST_CENTER.x - label_w / 2.0), NEST_CENTER.y - 48, label_w, 12)
-			draw_rect(plate, Color(0.07, 0.12, 0.13, 0.94), true)
-			draw_rect(plate, COL_GOLD, false, 1.0)
-			draw_string(FONT, Vector2(plate.position.x + 5, plate.position.y + 8), label, HORIZONTAL_ALIGNMENT_LEFT, -1, 7, COL_YELLOW)
-		else:
-			var empty := "EMPTY"
-			_draw_text_center(empty, NEST_CENTER.x, NEST_CENTER.y - 36, 6, COL_MUTED)
+	if mock.eggs_waiting > 0:
+		var label := "E: COLLECT"
+		var label_w := FONT.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, 7).x + 10.0
+		var plate := Rect2(round(NEST_CENTER.x - label_w / 2.0), NEST_CENTER.y - 48, label_w, 12)
+		draw_rect(plate, Color(0.07, 0.12, 0.13, 0.94), true)
+		draw_rect(plate, COL_GOLD, false, 1.0)
+		draw_string(FONT, Vector2(plate.position.x + 5, plate.position.y + 8), label, HORIZONTAL_ALIGNMENT_LEFT, -1, 7, COL_YELLOW)
+	else:
+		_draw_text_center("EMPTY", NEST_CENTER.x, NEST_CENTER.y - 36, 6, COL_MUTED)
 	if mock.nest_is_full() and mock.blocking_count() > 0:
 		var badge := Rect2(NEST_CENTER.x + 14, NEST_CENTER.y - 22, 11, 11)
 		draw_rect(badge, Color("4a2d2f"), true)
@@ -261,7 +259,7 @@ func _draw_chickens() -> void:
 		draw_ellipse_filled(pos + Vector2(0, 10), 9, 3, Color(0.11, 0.2, 0.16, 0.24))
 		_draw_chicken_sprite(pos, bool(cfg["flip"]), idx)
 		_draw_chicken_plate(idx, chicken, pos, selected, hovered)
-		if preview.current_tab == 1 and selected:
+		if selected:
 			_draw_care_prompt(pos)
 
 
@@ -283,46 +281,27 @@ func _draw_chicken_sprite(pos: Vector2, flip: bool, idx: int) -> void:
 
 func _draw_chicken_plate(idx: int, chicken: Dictionary, pos: Vector2, selected: bool, hovered: bool) -> void:
 	var mock = preview.mock
-	var tab: int = preview.current_tab
 	var display_name := str(chicken["name"])
-	var show_hearts: bool = tab == 2
-	var show_egg_tag: bool = tab == 3 and mock.is_ready(chicken)
-	var show_alert: bool = tab == 0 and mock.condition_label(chicken) != "Strong"
+	var show_egg_tag: bool = mock.is_ready(chicken)
 	var plate_w := FONT.get_string_size(display_name, HORIZONTAL_ALIGNMENT_LEFT, -1, 7).x + 18.0
-	if show_hearts:
-		plate_w = maxf(plate_w, 68.0)
 	if show_egg_tag:
 		plate_w = maxf(plate_w, 62.0)
-	if show_alert:
-		plate_w += 8.0
-	var tall: bool = show_hearts or show_egg_tag
-	var plate_h := 20.0 if tall else 12.0
-	var plate := Rect2(round(pos.x - plate_w / 2.0), round(pos.y - 36.0 - (8.0 if tall else 0.0)), plate_w, plate_h)
+	var plate_h := 20.0 if show_egg_tag else 12.0
+	var plate := Rect2(round(pos.x - plate_w / 2.0), round(pos.y - 36.0 - (8.0 if show_egg_tag else 0.0)), plate_w, plate_h)
 
 	var border := Color("142426")
 	if selected or hovered:
 		border = COL_YELLOW
-	elif show_alert:
-		border = COL_CORAL
 	elif show_egg_tag:
 		border = COL_GOLD
 	draw_rect(plate, Color(0.07, 0.12, 0.13, 0.93), true)
 	draw_rect(plate, border, false, 1.0)
 
-	var pcolor := _personality_color(chicken["personality"])
-	draw_rect(Rect2(plate.position.x + 3, plate.position.y + 3, 6, 6), pcolor, true)
+	draw_rect(Rect2(plate.position.x + 3, plate.position.y + 3, 5, 5), COL_GREEN, true)
 	draw_string(FONT, Vector2(plate.position.x + 12, plate.position.y + 9), display_name, HORIZONTAL_ALIGNMENT_LEFT, -1, 7, COL_TEXT)
 
-	if show_hearts:
-		var filled := clampi(int(ceil(float(chicken["friendship"]) / 20.0)), 0, 5)
-		for heart_index in 5:
-			var hx := plate.position.x + 7.0 + heart_index * 12.0
-			var hy := plate.position.y + 15.0
-			_draw_heart(Vector2(hx, hy), 1.15, true, COL_CORAL if heart_index < filled else Color("40595a"))
-	elif show_egg_tag:
+	if show_egg_tag:
 		draw_string(FONT, Vector2(plate.position.x + 5, plate.position.y + 17), "EGG READY", HORIZONTAL_ALIGNMENT_LEFT, -1, 6, COL_YELLOW)
-	elif show_alert:
-		draw_string(FONT, Vector2(plate.end.x - 8, plate.position.y + 9), "!", HORIZONTAL_ALIGNMENT_LEFT, -1, 7, COL_CORAL)
 
 	if selected:
 		# Little pointer above the plate.
@@ -335,7 +314,7 @@ func _draw_chicken_plate(idx: int, chicken: Dictionary, pos: Vector2, selected: 
 
 
 func _draw_care_prompt(pos: Vector2) -> void:
-	var label := "E: CARE"
+	var label := "E: PET  F: FEED"
 	var label_w := FONT.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, 7).x + 10.0
 	var prompt_y := maxf(2.0, pos.y - 72.0)
 	var plate := Rect2(round(pos.x - label_w / 2.0), prompt_y, label_w, 12)
@@ -422,12 +401,3 @@ func _ellipse_points(center: Vector2, rx: float, ry: float) -> PackedVector2Arra
 
 func draw_ellipse_filled(center: Vector2, rx: float, ry: float, color: Color) -> void:
 	draw_colored_polygon(_ellipse_points(center, rx, ry), color)
-
-
-func _personality_color(personality: StringName) -> Color:
-	match personality:
-		&"CURIOUS":
-			return COL_YELLOW
-		&"ACTIVE":
-			return COL_CORAL
-	return COL_CYAN

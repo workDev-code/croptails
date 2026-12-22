@@ -71,6 +71,12 @@ border_color = Color(0.7843, 0.6627, 0.2902, 1)
 bg_color = Color(0.3412, 0.3686, 0.3608, 1)
 
 [resource]
+ChickenPrompt/base_type = &"Label"
+ChickenPrompt/colors/font_color = Color(0.9176, 0.8824, 0.4706, 1)
+ChickenPrompt/colors/font_outline_color = Color(0.1216, 0.1333, 0.1373, 1)
+ChickenPrompt/constants/outline_size = 2
+ChickenPrompt/font_sizes/font_size = 6
+ChickenPrompt/fonts/font = ExtResource("2_font")
 DarkWoodPanel/base_type = &"PanelContainer"
 DarkWoodPanel/styles/panel = SubResource("StyleBoxTexture_panel")
 HBoxContainer/constants/separation = 2

@@ -14,7 +14,7 @@ const EGG := &"egg"
 func run_suite() -> void:
 	suite_name = "test_chicken_skeleton"
 
-	await _case("chicken state stores needs, condition and friendship", _state_contract)
+	await _case("chicken state stores identity and daily care flags only", _state_contract)
 	await _case("chicken state round-trips through a save dictionary", _state_serialization)
 	await _case("production clock becomes ready once and can hand over an egg", _production_clock)
 	await _case("production clock round-trips through a save dictionary", _production_serialization)
@@ -32,75 +32,52 @@ func _case(title: String, body: Callable) -> void:
 
 func _state_contract() -> void:
 	var state: ChickenStateScript = ChickenStateScript.new()
-	check("default condition", state.condition, 1.0)
-	check("default friendship", state.friendship, 0)
-	check("default personality", state.personality, ChickenStateScript.Personality.CALM)
-	check("unknown need reads as zero", state.get_need(&"hunger"), 0.0)
+	check("default fed flag", state.fed_today, false)
+	check("default petted flag", state.petted_today, false)
+	check("needs system field is gone", state.get("needs"), null)
+	check("condition field is gone", state.get("condition"), null)
+	check("friendship field is gone", state.get("friendship"), null)
+	check("personality field is gone", state.get("personality"), null)
 
 	var events: Array[StringName] = []
 	state.changed.connect(func(property: StringName) -> void: events.append(property))
-
-	state.set_need(&"hunger", 0.4)
-	check("need set", snappedf(state.get_need(&"hunger"), 0.001), 0.4)
-	state.set_need(&"hunger", 4.0)
-	check("need clamps high", state.get_need(&"hunger"), 1.0)
-	state.set_need(&"hunger", -2.0)
-	check("need clamps low", state.get_need(&"hunger"), 0.0)
-	state.adjust_need(&"hunger", 0.25)
-	check("need adjusted", snappedf(state.get_need(&"hunger"), 0.001), 0.25)
-	state.set_need(&"hunger", 0.25)
-	state.set_need(&"", 0.5)
-	state.set_need(&"rest", NAN)
-	check("invalid and unchanged need writes are ignored", events.size(), 4)
-	check("empty need id not stored", state.needs.has(&""), false)
-	check("NaN need not stored", state.needs.has(&"rest"), false)
-
-	state.set_condition(2.0)
-	check("condition clamps high", state.condition, 1.0)
-	state.set_condition(-1.0)
-	check("condition clamps low", state.condition, 0.0)
-	state.add_friendship(20)
-	check("friendship added", state.friendship, 20)
-	state.add_friendship(200)
-	check("friendship clamps high", state.friendship, 100)
-	state.add_friendship(-500)
-	check("friendship clamps low", state.friendship, 0)
+	state.set_fed_today(true)
+	check("fed flag set", state.fed_today, true)
+	state.set_fed_today(true)
+	check("unchanged fed write is ignored", events.size(), 1)
+	state.set_petted_today(true)
+	check("petted flag set", state.petted_today, true)
+	check("petted change emitted once", events.size(), 2)
+	state.reset_daily_care()
+	check("daily reset clears fed", state.fed_today, false)
+	check("daily reset clears petted", state.petted_today, false)
+	check("daily reset emits changes", events, [&"fed_today", &"petted_today", &"fed_today", &"petted_today"])
 	await frames(0)
 
 
 func _state_serialization() -> void:
 	var state: ChickenStateScript = ChickenStateScript.new()
 	state.chicken_id = &"hen_01"
-	state.display_name = "Mơ"
-	state.personality = ChickenStateScript.Personality.ACTIVE
-	state.set_need(&"hunger", 0.35)
-	state.set_need(&"cleanliness", 0.8)
-	state.set_condition(0.6)
-	state.set_friendship(42)
+	state.display_name = "Mo"
+	state.set_fed_today(true)
+	state.set_petted_today(true)
 
 	var saved := state.to_dictionary()
-	saved["needs"][&"hunger"] = 0.99
-	check("to_dictionary copies needs", snappedf(state.get_need(&"hunger"), 0.001), snappedf(0.35, 0.001))
+	check("saved id", saved["chicken_id"], "hen_01")
+	check("saved fed flag", saved["fed_today"], true)
+	check("saved petted flag", saved["petted_today"], true)
+	check("saved state has no needs", saved.has("needs"), false)
+	check("saved state has no condition", saved.has("condition"), false)
+	check("saved state has no friendship", saved.has("friendship"), false)
 
 	var restored: ChickenStateScript = ChickenStateScript.new()
-	restored.apply_dictionary({
-		"chicken_id": "hen_01",
-		"display_name": "Mơ",
-		"personality": int(ChickenStateScript.Personality.ACTIVE),
-		"friendship": 42,
-		"condition": 0.6,
-		"needs": {"hunger": 0.35, "cleanliness": 0.8, "bad": 4.0},
-	})
+	restored.apply_dictionary(saved)
 	check("id restored", restored.chicken_id, &"hen_01")
-	check("name restored", restored.display_name, "Mơ")
-	check("personality restored", restored.personality, ChickenStateScript.Personality.ACTIVE)
-	check("condition restored", snappedf(restored.condition, 0.001), 0.6)
-	check("friendship restored", restored.friendship, 42)
-	check("hunger restored", snappedf(restored.get_need(&"hunger"), 0.001), snappedf(0.35, 0.001))
-	check("cleanliness restored", snappedf(restored.get_need(&"cleanliness"), 0.001), 0.8)
-	check("need values clamp on load", restored.get_need(&"bad"), 1.0)
-	restored.set_need(&"hunger", 0.1)
-	check("restored state does not mutate the original", snappedf(state.get_need(&"hunger"), 0.001), snappedf(0.35, 0.001))
+	check("name restored", restored.display_name, "Mo")
+	check("fed flag restored", restored.fed_today, true)
+	check("petted flag restored", restored.petted_today, true)
+	restored.set_fed_today(false)
+	check("restored state does not mutate the original", state.fed_today, true)
 
 	var json_text := JSON.stringify(state.to_dictionary())
 	var parsed: Variant = JSON.parse_string(json_text)
@@ -108,14 +85,12 @@ func _state_serialization() -> void:
 		var from_json: ChickenStateScript = ChickenStateScript.new()
 		from_json.apply_dictionary(parsed)
 		check("JSON id restored", from_json.chicken_id, &"hen_01")
-		check("JSON need restored", snappedf(from_json.get_need(&"hunger"), 0.001), snappedf(0.35, 0.001))
+		check("JSON fed flag restored", from_json.fed_today, true)
+		check("JSON petted flag restored", from_json.petted_today, true)
 
-	var kept_condition := restored.condition
-	var kept_personality := restored.personality
-	restored.apply_dictionary({"condition": NAN, "personality": 999, "needs": []})
-	check("invalid condition ignored on load", restored.condition, kept_condition)
-	check("invalid personality ignored on load", restored.personality, kept_personality)
-	check("non-dictionary needs ignored on load", restored.needs.is_empty(), true)
+	restored.apply_dictionary({"fed_today": "yes", "petted_today": 1})
+	check("invalid fed flag ignored on load", restored.fed_today, false)
+	check("invalid petted flag ignored on load", restored.petted_today, true)
 	await frames(0)
 
 
@@ -136,12 +111,12 @@ func _production_clock() -> void:
 	check("take resets the interval", production.is_ready(), false)
 	check("second take without waiting fails", production.take_egg(), false)
 
-	production.advance(5.0, 2.0)
-	check("rate scales elapsed time", production.is_ready(), true)
-	production.take_egg()
+	production.advance(5.0)
+	check("advance has no rate multiplier", production.is_ready(), false)
+	check("elapsed equals real delta", production.elapsed, 5.0)
 	production.advance(-5.0)
-	production.advance(2.0, 0.0)
-	check("invalid ticks leave elapsed unchanged", production.elapsed, 0.0)
+	production.advance(0.0)
+	check("invalid ticks leave elapsed unchanged", production.elapsed, 5.0)
 	var fallback: ChickenProductionScript = ChickenProductionScript.new(-1.0)
 	check("invalid interval falls back to default", fallback.lay_interval, ChickenProductionScript.DEFAULT_LAY_INTERVAL)
 	check("NaN tick is ignored", fallback.advance(NAN), false)

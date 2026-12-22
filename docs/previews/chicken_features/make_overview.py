@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build overview.png from the four rendered mock screenshots."""
+"""Build overview.png from the simplified mock screenshots."""
 from pathlib import Path
 from PIL import Image, ImageDraw, ImageFont
 
@@ -26,23 +26,23 @@ except OSError:
 
 draw.rectangle((0, 0, W, 68), fill=(27, 43, 46))
 draw.rectangle((0, 68, W, 70), fill=(72, 102, 101))
-draw.text((24, 14), "CHICKEN NPC - FEATURE MOCK", font=f_title, fill=CREAM)
+draw.text((24, 14), "CHICKEN NPC - STARDEW-STYLE MVP MOCK", font=f_title, fill=CREAM)
 draw.text(
     (25, 49),
-    "Preview-only proposals: fake data, existing art assets, no gameplay wiring. Open the interactive scene to try each page.",
+    "Preview-only: yard-first direct care with no status panel. E pets, F feeds, nest collects; laying uses fixed cycles.",
     font=f_sub,
     fill=MUTED,
 )
-badge = "NOT IMPLEMENTED"
+badge = "PREVIEW ONLY"
 bw = int(draw.textlength(badge, font=f_cap))
 draw.rounded_rectangle((W - 24 - bw - 24, 20, W - 24, 48), radius=4, fill=YELLOW)
 draw.text((W - 24 - bw - 12, 26), badge, font=f_cap, fill=DARK)
 
 items = [
-    ("01_needs_condition.png", "01  NEEDS & CONDITION", "satisfaction bars + derived condition + time decay"),
-    ("02_care_interaction.png", "02  CARE INTERACTION", "Feed / Brush / Rest / Pet with visible feedback"),
-    ("03_friendship_personality.png", "03  FRIENDSHIP & PERSONALITY", "bond tiers, lay bonus, personality notes"),
-    ("04_production_nest.png", "04  PRODUCTION & NEST", "lay timer, nest capacity, ready-hold, collection"),
+    ("01_stardew_yard.png", "01  YARD FIRST", "no side panel; walk up and interact directly"),
+    ("02_pet_chicken.png", "02  PET A CHICKEN", "E or click pets once a day with a world bubble"),
+    ("03_feed_chicken.png", "03  FEED A CHICKEN", "F feeds the nearest chicken; no penalty if skipped"),
+    ("04_nest_collect.png", "04  NEST & COLLECT", "capacity 3, E or click collects and frees a slot"),
 ]
 margin, gap, top, cap_h = 16, 16, 84, 25
 img_w = (W - margin * 2 - gap) // 2

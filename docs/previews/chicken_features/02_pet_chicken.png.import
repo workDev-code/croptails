@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bb8kgnny1jpcf"
-path="res://.godot/imported/03_friendship_personality.png-8512683ff7c5f676834f18393a60833f.ctex"
+uid="uid://cyrba2eoe74bs"
+path="res://.godot/imported/02_pet_chicken.png-e1ef07c53508b8eab7a9f4378f4c9426.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://docs/previews/chicken_features/03_friendship_personality.png"
-dest_files=["res://.godot/imported/03_friendship_personality.png-8512683ff7c5f676834f18393a60833f.ctex"]
+source_file="res://docs/previews/chicken_features/02_pet_chicken.png"
+dest_files=["res://.godot/imported/02_pet_chicken.png-e1ef07c53508b8eab7a9f4378f4c9426.ctex"]
 
 [params]
 

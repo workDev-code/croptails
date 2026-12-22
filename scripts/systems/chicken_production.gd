@@ -1,7 +1,7 @@
 ## Pure production clock for one chicken.
 ##
 ## It only answers "has this chicken waited long enough to lay?". It does not
-## know about nests, care, friendship or scenes. A controller checks is_ready(),
+## know about nests, care or scenes. A controller checks is_ready(),
 ## asks a nest to lay, and calls take_egg() only when an egg was actually placed.
 ##
 ## DEFAULT_LAY_INTERVAL is a placeholder so the skeleton is executable. Tune it
@@ -33,15 +33,15 @@ func set_interval(seconds: float) -> void:
 	elapsed = clampf(elapsed, 0.0, lay_interval)
 
 
-## Advances the clock. Returns true only on the tick that reaches readiness, so
-## callers can react once. The rate argument lets a future care/friendship
-## system speed up or slow down production without this class knowing why.
-func advance(delta: float, rate: float = 1.0) -> bool:
-	if not _is_finite(delta) or not _is_finite(rate) or delta <= 0.0 or rate <= 0.0:
+## Advances the clock by real elapsed time. Returns true only on the tick that
+## reaches readiness, so callers can react once. There is no rate multiplier:
+## MVP production is a fixed cycle per chicken.
+func advance(delta: float) -> bool:
+	if not _is_finite(delta) or delta <= 0.0:
 		return false
 	if is_ready():
 		return false
-	elapsed = minf(lay_interval, elapsed + delta * rate)
+	elapsed = minf(lay_interval, elapsed + delta)
 	if is_ready():
 		became_ready.emit()
 		return true

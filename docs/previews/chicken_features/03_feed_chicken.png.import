@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://yn1s72rgsm4c"
-path="res://.godot/imported/04_production_nest.png-6f182d3d7aadf62b2e145a2a349d7ad5.ctex"
+uid="uid://be20im24yfupx"
+path="res://.godot/imported/03_feed_chicken.png-f3fdf1809c6f1c934231756ab39a84a2.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://docs/previews/chicken_features/04_production_nest.png"
-dest_files=["res://.godot/imported/04_production_nest.png-6f182d3d7aadf62b2e145a2a349d7ad5.ctex"]
+source_file="res://docs/previews/chicken_features/03_feed_chicken.png"
+dest_files=["res://.godot/imported/03_feed_chicken.png-f3fdf1809c6f1c934231756ab39a84a2.ctex"]
 
 [params]
 

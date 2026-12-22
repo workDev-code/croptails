@@ -2,6 +2,8 @@
 
 [ext_resource type="Texture2D" uid="uid://b45vx7itt3dyf" path="res://assets/game/characters/free_chicken_sprites.png" id="1_sheet"]
 [ext_resource type="Script" uid="uid://fo1o7v6ffq4" path="res://scripts/npc/chicken.gd" id="2_chicken"]
+[ext_resource type="PackedScene" uid="uid://djxk8q2ntuvw0" path="res://scenes/components/interactable.tscn" id="3_interactable"]
+[ext_resource type="Theme" uid="uid://cej1rlhe3faql" path="res://scenes/ui/game_ui_theme.tres" id="4_theme"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_idle_a"]
 atlas = ExtResource("1_sheet")
@@ -75,3 +77,34 @@ frame_progress = 0.15577321
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1332485746]
 position = Vector2(0, 4)
 shape = SubResource("CircleShape2D_body")
+
+[node name="InteractableComponent" parent="." instance=ExtResource("3_interactable")]
+interaction_priority = 1
+
+[node name="CollisionShape2D" parent="InteractableComponent" index="0"]
+position = Vector2(0, 4)
+
+[node name="Prompt" type="Label" parent="."]
+visible = false
+z_index = 2
+offset_left = -34.0
+offset_top = -26.0
+offset_right = 34.0
+offset_bottom = -13.0
+mouse_filter = 2
+theme = ExtResource("4_theme")
+theme_type_variation = &"ChickenPrompt"
+text = "E:PET  F:FEED"
+horizontal_alignment = 1
+
+[node name="Feedback" type="Label" parent="."]
+visible = false
+z_index = 2
+offset_left = -48.0
+offset_top = -42.0
+offset_right = 48.0
+offset_bottom = -29.0
+mouse_filter = 2
+theme = ExtResource("4_theme")
+theme_type_variation = &"ChickenPrompt"
+horizontal_alignment = 1

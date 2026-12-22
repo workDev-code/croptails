@@ -13,6 +13,9 @@ signal interacted(player: Node2D)
 
 ## False for targets selected by facing rather than by body overlap.
 @export var use_overlap_interaction := true
+## Higher values win when several interactables overlap the player. Item
+## pickups use 10 and chickens use 1, so E never steals an egg pickup for care.
+@export_range(-100, 100, 1) var interaction_priority: int = 0
 
 
 ## Thiết lập kết nối signal Area2D ngay khi component được khởi tạo.
@@ -22,7 +25,7 @@ func _ready() -> void:
         add_to_group("interactable")
     # Tự động gọi hàm xử lý khi có một PhysicsBody đi vào vùng Area2D.
     body_entered.connect(_on_body_entered)
-    # Tự động gọi hàm xử lý khi một PhysicsBody rời khỏi vùng Area2D.
+    # Tự động gọi hàm xử lý khi có một PhysicsBody rời khỏi vùng Area2D.
     body_exited.connect(_on_body_exited)
 
 
@@ -31,7 +34,6 @@ func _ready() -> void:
 func _on_body_entered(body: Node2D) -> void:
     # is_in_group giúp phân biệt Player với tường, vật phẩm hoặc node vật lý khác.
     if body.is_in_group("player"):
-        print("[INTERACTABLE] Player entered")
         # Gửi Player đang tương tác để node cha biết chính xác ai kích hoạt.
         player_entered.emit(body)
 
@@ -41,9 +43,13 @@ func _on_body_entered(body: Node2D) -> void:
 func _on_body_exited(body: Node2D) -> void:
     # Chỉ phát signal khi node rời đi thực sự là Player.
     if body.is_in_group("player"):
-        print("[INTERACTABLE] Player exited")
         # Gửi Player đã rời vùng để đối tượng cha có thể đóng prompt tương tác.
         player_exited.emit(body)
+
+
+## World-space point used to break ties between equal-priority overlaps.
+func interaction_position() -> Vector2:
+    return global_position
 
 
 ## Yêu cầu kích hoạt tương tác từ một Player đang nằm trong vùng tương tác.
@@ -51,4 +57,3 @@ func _on_body_exited(body: Node2D) -> void:
 func interact(player: Node2D) -> void:
     # Phát signal để node cha hoặc script cụ thể xử lý hành động tương ứng.
     interacted.emit(player)
-    print("[INTERACTABLE] Signal emitted: interacted")

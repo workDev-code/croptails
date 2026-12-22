@@ -11,6 +11,9 @@ var _collecting := false
 func _ready() -> void:
 	if item != null:
 		$Sprite2D.texture = item.icon
+	var interactable := get_node_or_null("InteractableComponent") as Interactable
+	if interactable != null:
+		interactable.interaction_priority = maxi(interactable.interaction_priority, 10)
 
 
 func _on_interacted(body: Node2D) -> void:
