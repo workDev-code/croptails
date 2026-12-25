@@ -1,0 +1,23 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://world/scenes/island.tscn" id="1_island"]
+[ext_resource type="PackedScene" uid="uid://clo8x3sfatevm" path="res://player/scenes/player.tscn" id="2_player"]
+[ext_resource type="PackedScene" uid="uid://c1dwt07j7mxjg" path="res://farm/scenes/farmstead.tscn" id="3_farmstead"]
+[ext_resource type="Script" uid="uid://dwaofdk6785yb" path="res://chicken/scripts/chicken_manager.gd" id="4_manager"]
+[ext_resource type="Script" path="res://chicken/tests/fixtures/chicken_test_room.gd" id="5_room"]
+
+[node name="TestSceneChickenFeatures" type="Node2D"]
+script = ExtResource("5_room")
+
+[node name="Island" parent="." instance=ExtResource("1_island")]
+
+[node name="YSort" type="Node2D" parent="."]
+y_sort_enabled = true
+
+[node name="Player" parent="YSort" instance=ExtResource("2_player")]
+position = Vector2(352, 280)
+
+[node name="Farmstead" parent="YSort" instance=ExtResource("3_farmstead")]
+
+[node name="ChickenManager" type="Node" parent="."]
+script = ExtResource("4_manager")

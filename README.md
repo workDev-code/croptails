@@ -80,6 +80,29 @@ of the farm's baked grass. In Main, face a plot and use the same controls;
 `E` sows wheat on tilled soil or harvests a ripe crop. Farming does not charge
 seeds or add harvested crops to Inventory yet.
 
+## Chicken feature test room
+
+`chicken/tests/fixtures/test_scene_chicken_features.tscn` is an interactive
+harness around the real Farmstead flock, nest and `ChickenManager`:
+
+```bash
+godot --path . chicken/tests/fixtures/test_scene_chicken_features.tscn
+```
+
+| Input | Action |
+| --- | --- |
+| `W` `A` `S` `D` | Walk (the shipped Player + StateMachine) |
+| `E` near a chicken | Pet it (once per session) |
+| `F` near a chicken | Feed the nearest chicken in reach (once per session) |
+| Left click an egg in reach | Collect it into Inventory |
+| HUD buttons | Time scale x1/x5/x20/x60, Pause/Resume, Reset care, Ready all, Reset all |
+
+The right-hand HUD lists all 12 hens with their `F+`/`P+` care flags and their
+countdown or `READY` state. `Ready all` forces every production clock to ready
+so eggs appear immediately; the nest still accepts at most 3 eggs and the rest
+wait at `READY` without losing progress. This room is only a harness: the real
+game never inherits its HUD, time multiplier or reset buttons.
+
 ## Controls
 
 | Key | Action |
@@ -89,7 +112,9 @@ seeds or add harvested crops to Inventory yet.
 | `2` | Select hoe (tilling) |
 | `3` | Select watering can |
 | `Space` | Use the selected tool |
-| `E` | Interact (e.g. doors, drops, sow/harvest a plot) |
+| `E` | Interact (e.g. doors, drops, sow/harvest a plot, pet a chicken) |
+| `F` | Feed the nearest chicken in reach |
+| Left click an egg in reach | Collect it into Inventory |
 
 ## Testing
 
@@ -111,7 +136,7 @@ errors.
 | `KNOWN FIXED` | A bug that has been fixed; promote the assertion to `check()` |
 | `SETUP ERROR` | The fixture could not be built (missing scene, hang) — fails the run |
 
-Current status: **2095 passed, 0 failed, 2 known fail** across 24 suites
+Current status: **2224 passed, 0 failed, 2 known fail** across 25 suites
 (2 known fails are documented Chicken yard overlap cases in
 `chicken/tests/test_chicken_yard.gd`). The world suite covers farming and
 chopping in Main.

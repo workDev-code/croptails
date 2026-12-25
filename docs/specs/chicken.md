@@ -213,6 +213,7 @@ các action `care_pet`, `toggle_chicken_panel`, `chicken_panel_next_tab`,
 
 ## 5. Kiểm thử
 
+- `chicken/tests/test_chicken_room.gd`: test room tương tác `chicken/tests/fixtures/test_scene_chicken_features.tscn` — HUD đàn 12 con, thời gian x1/x5/x20/x60, pause, Reset care, Ready all/Reset all, pet/feed bằng input thật và nhặt trứng bằng chuột.
 - `chicken/tests/test_chicken_features.gd`: rules đơn giản, Feed/Pet daily flags, không
   còn Needs/Condition/Friendship/Personality, production giữ READY khi tổ đầy,
   kiểm tra chăm sóc không đổi đồng hồ đẻ, nối Main không có panel, ưu tiên `E`
